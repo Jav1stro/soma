@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soma: Protocolo de Preservación Homeostática</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: callada, clínica y tierna a la vez; el texto nunca compite con el cielo.
+   IDEA: la página es la cabina: un cielo que se ofrece y se rasga mientras se lee.
+   PICTURE: el cielo WebGL a pantalla completa; el páramo asoma por grietas con glitch.
+   COLOUR and TYPE: perla, marfil, champagne, durazno, dorado / marrones y ocres; Cormorant Garamond + Inter.
+   LAYOUT: una columna de 680 px sobre paneles translúcidos; índice lateral; pregunta final a pantalla completa. */
+:root{--ink:#4A3B2C;--quiet:#7d6c5a;--edge:#9c8a76;--pa:.1;--pb:3px;--d:0;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px;background:#F3EBDD}
+body{margin:0;color:var(--ink);font:18px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;background:#F3EBDD;-webkit-font-smoothing:antialiased}
+body.locked{overflow:hidden;height:100vh}
+#sky{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;display:block;z-index:0;
+  background:radial-gradient(120% 90% at 50% 38%,#FBF7F1 0%,#F3EBDD 45%,#E0CFB2 100%)}
+main,#final{position:relative;z-index:1}
+
+/* entrada */
+#gate{position:fixed;inset:0;z-index:20;display:grid;place-items:center;transition:opacity 1.2s ease .5s}
+#gate.go{opacity:0;pointer-events:none}
+/* el «+»: solo el signo tipográfico, fino, como en un menú; sin halo ni cápsula */
+#plus{all:unset;cursor:pointer;width:150px;height:150px;display:grid;place-items:center;border-radius:50%;
+  font:300 84px/1 "Cormorant Garamond",Georgia,serif;color:#7E6446;animation:late 3.6s ease-in-out infinite}
+#plus:focus-visible{outline:1px solid #B9A07C;outline-offset:6px}
+#plus.take{animation:none;opacity:0;transform:scale(1.25);transition:opacity 1s,transform 1s}
+@keyframes late{0%,100%{opacity:.5;transform:scale(.96)}50%{opacity:.95;transform:scale(1.04)}}
+
+/* ofertas: píldoras que flotan y rebotan lentamente contra los bordes */
+#offers{position:fixed;inset:0;z-index:7;pointer-events:none;overflow:hidden}
+.of{all:unset;position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;isolation:isolate;will-change:transform;opacity:0;transition:opacity 1.4s ease}
+.of.on{opacity:1}
+.of::before{content:"";position:absolute;inset:-28px -34px;z-index:-1;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(255,244,215,.9),rgba(240,200,130,.45) 50%,rgba(240,200,130,0));animation:pool 3.6s ease-in-out infinite}
+.cap{position:relative;display:flex;align-items:stretch;height:52px;border-radius:999px;overflow:hidden;
+  box-shadow:0 14px 26px -12px rgba(74,45,20,.6),0 2px 5px rgba(74,45,20,.22),inset 0 -4px 7px rgba(90,58,34,.2),inset 0 0 0 1px rgba(255,255,255,.4);
+  animation:beckon 3.6s ease-in-out infinite;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.cap .h1{display:grid;place-items:center;padding:0 15px 0 21px;color:#5A3A1C;background:linear-gradient(180deg,#F4DCA6 0%,#DDAE63 52%,#B5803D 100%)}
+.cap .h2{display:grid;place-items:center;min-width:34px;padding:0 24px 0 17px;color:#5A4128;font:500 23px/1 "Cormorant Garamond",Georgia,serif;white-space:nowrap;
+  background:linear-gradient(180deg,#FFFEFA 0%,#F7EFE2 52%,#E2D2B6 100%);box-shadow:inset 1px 0 0 rgba(120,80,40,.28)}
+.of.solo .cap .h2{padding:0 14px}
+.cap .p{font:300 40px/1 "Cormorant Garamond",Georgia,serif;display:inline-block;transform:translateY(-1px);transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.cap .gl{position:absolute;left:12px;right:12px;top:4px;height:36%;border-radius:999px;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,0))}
+.cap::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.7) 50%,transparent 62%);background-size:260% 100%;animation:shine 3.6s ease-in-out infinite}
+.of:hover .cap,.of:focus-visible .cap{transform:scale(1.07)}
+.of:hover .p,.of:focus-visible .p{transform:translateY(-1px) rotate(90deg)}
+.of:hover::before{inset:-36px -44px}
+.of:focus-visible .cap{outline:2px solid rgba(126,100,70,.55);outline-offset:3px}
+.of.take{opacity:0;transition:opacity .8s ease}
+.of.take .cap{transform:scale(1.3);animation:none}
+@keyframes shine{0%{background-position:100% 0}55%,100%{background-position:0 0}}
+@keyframes beckon{0%,100%{transform:none}10%{transform:scale(1.07)}22%{transform:none}}
+@keyframes pool{0%,100%{opacity:.55;transform:scale(.9)}10%{opacity:1;transform:scale(1.2)}45%{opacity:.75;transform:scale(1)}}
+@keyframes chrom{0%,90%,100%{filter:none}91%{filter:drop-shadow(3px 0 0 rgba(255,40,90,.65)) drop-shadow(-3px 0 0 rgba(40,200,255,.65))}93%{filter:drop-shadow(-2px 0 0 rgba(255,40,90,.55)) drop-shadow(2px 0 0 rgba(40,200,255,.55))}95%{filter:none}}
+body.dk .of::before{background:radial-gradient(closest-side,rgba(255,226,165,.75),rgba(220,150,70,.4) 50%,rgba(220,150,70,0))}
+body.gl .cap{animation:beckon 3.6s ease-in-out infinite,chrom 5.5s steps(1) infinite}
+@media (max-width:760px){.cap{height:44px}.cap .p{font-size:34px}.cap .h2{font-size:20px;padding:0 18px 0 13px}.cap .h1{padding:0 12px 0 16px}}
+@keyframes chroma{0%,88%,100%{text-shadow:none}89%{text-shadow:3px 0 rgba(255,40,90,.6),-3px 0 rgba(40,200,255,.6)}91%{text-shadow:-2px 0 rgba(255,40,90,.55),2px 0 rgba(40,200,255,.55)}93%{text-shadow:none}}
+#silent{all:unset;cursor:pointer;position:absolute;left:50%;bottom:clamp(28px,8vh,72px);transform:translateX(-50%);
+  font-size:12px;letter-spacing:.01em;color:#9a8670;padding:10px 14px;border-bottom:1px solid transparent}
+#silent:hover,#silent:focus-visible{color:#6d5a46;border-bottom-color:#c9b494}
+
+/* portada */
+.hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:12vh 24px}
+.hero h1{font:500 clamp(96px,19vw,230px)/.86 "Cormorant Garamond",Georgia,serif;margin:0;letter-spacing:.08em;padding-left:.08em}
+.hero .sub{font:italic 400 clamp(19px,2.3vw,27px)/1.3 "Cormorant Garamond",Georgia,serif;margin:22px 0 0;color:var(--ink)}
+.hero .byline{font-size:13px;color:var(--quiet);margin:40px 0 0}
+.hero>*{opacity:0;transform:translateY(10px);transition:opacity 2.2s ease,transform 2.2s ease}
+body.in .hero>*{opacity:1;transform:none}
+body.in .hero .sub{transition-delay:.5s}
+body.in .hero .byline{transition-delay:1s}
+
+/* secciones */
+.sec{padding:14vh 16px}
+.panel{position:relative;max-width:680px;margin:0 auto;padding:clamp(32px,6vw,64px) clamp(22px,6vw,60px);
+  background:rgba(251,247,241,var(--pa));-webkit-backdrop-filter:blur(var(--pb)) saturate(1.05);backdrop-filter:blur(var(--pb)) saturate(1.05);
+  border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,calc(.35 - var(--d)*.2)),0 30px 80px -40px rgba(43,29,20,calc(var(--d)*.5))}
+.fis{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.fis path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fis .a{stroke:rgba(43,29,20,.62);stroke-width:1}
+.fis .b{stroke:rgba(176,122,69,.55);stroke-width:1;transform:translate(1.2px,.6px)}
+.fis .c{stroke:rgba(120,150,170,.35);stroke-width:1;transform:translate(-1px,0)}
+h2{font:600 clamp(32px,4.4vw,46px)/1.08 "Cormorant Garamond",Georgia,serif;margin:0 0 .8em;text-wrap:balance}
+h3{font:600 clamp(24px,3vw,29px)/1.15 "Cormorant Garamond",Georgia,serif;margin:1.9em 0 .55em;text-wrap:balance}
+p{margin:0 0 1em}
+strong{font-weight:600}
+em{font-style:italic}
+ul,ol{margin:0 0 1.1em;padding-left:1.2em}
+li{margin:.35em 0}
+li::marker{color:#B07A45}
+figure{margin:2em 0}
+figure.img img{display:block;width:100%;height:auto;background:rgba(224,207,178,.35)}
+figure.img.opt img{width:auto;max-width:100%;max-height:440px;margin:0 auto}
+figcaption{font:italic 400 15px/1.5 Inter,sans-serif;color:var(--quiet);margin-top:.75em}
+.dg .sc{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.dg svg{display:block;width:100%;height:auto;min-width:620px}
+.dg text{font-family:Inter,sans-serif;fill:var(--ink);font-size:12.5px}
+.dg .tt{font-size:15px;font-weight:600}.dg .b{font-size:13px;font-weight:600}.dg .bb{font-weight:600}
+.dg .sm{font-size:11.5px}.dg .xs{font-size:10.5px}.dg .r{font-size:12.5px}.dg .q{fill:var(--quiet)}
+.dg .ln{fill:none;stroke:var(--edge);stroke-width:1.25}.dg .ln.q{fill:none;stroke:var(--quiet);stroke-width:1}
+.dg .bx{fill:none;stroke:var(--edge);stroke-width:1.25}.dg .bx.tint{fill:rgba(224,207,178,.55)}.dg .bx.ink{stroke:var(--ink)}
+.dg .acc{fill:rgba(176,122,69,.12);stroke:#B07A45;stroke-width:1.75}.dg .mk{fill:var(--edge)}
+.dg .scr{fill:none;stroke:#B07A45;stroke-width:6;stroke-linecap:round}.dg .pan{fill:rgba(176,122,69,.5);stroke:#B07A45}
+.dg .grid line{stroke:rgba(74,59,44,.14)}.dg .debt{fill:rgba(138,90,51,.3);stroke:#8A5A33;stroke-width:1.25}
+.dg .own{fill:rgba(176,122,69,.25);stroke:#B07A45;stroke-width:1.25}.dg .col{fill:rgba(111,124,136,.25);stroke:#6F7C88;stroke-width:1.25}
+.tw{overflow-x:auto;margin:1.4em 0 2em}
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45;font-variant-numeric:tabular-nums}
+th{font-weight:500;text-align:left;color:var(--quiet);font-size:13px;padding:0 12px 10px 0;border-bottom:1px solid rgba(74,59,44,.45)}
+td{padding:10px 12px 10px 0;border-bottom:1px solid rgba(74,59,44,.14);vertical-align:top}
+th:last-child,td:last-child{padding-right:0}
+.n{text-align:right;white-space:nowrap}
+tr.tot td{border-top:1px solid rgba(74,59,44,.45);border-bottom:0;padding-top:12px}
+#erosion,#invasion{scroll-margin-top:30vh}
+
+/* índice */
+#toc{position:fixed;left:14px;top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;opacity:0;transition:opacity 1.5s}
+body.in #toc{opacity:1}
+#toc a{display:flex;align-items:center;gap:10px;min-height:32px;text-decoration:none;color:var(--ink);font-size:12px;opacity:.42;transition:opacity .3s}
+#toc a b{font-weight:500;width:18px;text-align:center;font-variant-numeric:tabular-nums}
+#toc a span{opacity:0;transform:translateX(-4px);transition:opacity .25s,transform .25s;white-space:nowrap;padding:3px 9px;border-radius:2px;
+  background:rgba(251,247,241,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#toc a:hover,#toc a:focus-visible,#toc a.on{opacity:1}
+#toc a:hover span,#toc a:focus-visible span{opacity:1;transform:none}
+#toc a.on b{text-decoration:underline;text-underline-offset:4px}
+#toc a:focus-visible{outline:none}
+body.fin #toc{opacity:0;pointer-events:none}
+
+/* sonido */
+#snd{position:fixed;right:16px;bottom:16px;z-index:6;width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;
+  color:var(--ink);background:rgba(251,247,241,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;transition:opacity 1.5s,background .6s,color .6s}
+body.in #snd{opacity:.7}
+#snd:hover,#snd:focus-visible{opacity:1;outline:none;box-shadow:0 0 0 1px rgba(74,59,44,.3)}
+body.fin #snd{color:#E9DCC6;background:rgba(43,29,20,.4)}
+#snd .x{display:none}#snd.off .x{display:block}#snd.off .w{display:none}
+
+
+/* interruptor de precios */
+.usd{display:flex;justify-content:flex-end;margin:0 0 10px}
+.usd label{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font:500 13px/1 Inter,system-ui,sans-serif;color:var(--quiet);letter-spacing:.02em;user-select:none}
+.usd input{position:absolute;opacity:0;width:1px;height:1px}
+.usd .sw{position:relative;width:34px;height:20px;border-radius:999px;background:rgba(74,59,44,.22);transition:background .3s}
+.usd .sw::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#FBF7F1;box-shadow:0 1px 3px rgba(43,29,20,.35);transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.usd input:checked+.sw{background:#B07A45}
+.usd input:checked+.sw::after{transform:translateX(14px)}
+.usd input:focus-visible+.sw{outline:2px solid rgba(126,100,70,.55);outline-offset:2px}
+.tw.nousd th.n,.tw.nousd td.n{display:none}
+
+/* final */
+#final{min-height:100vh;min-height:100svh;display:grid;place-items:center;text-align:center;padding:24px}
+#final .qw{display:flex;flex-direction:column;align-items:center;gap:34px}
+#dot{all:unset;cursor:pointer;width:64px;height:64px;display:grid;place-items:center;border-radius:50%;transition:opacity 3s ease}
+#dot i{display:block;width:20px;height:20px;border-radius:50%;
+  background:radial-gradient(circle,#FFF9EF 0%,#F6E3BF 45%,#EBD099 70%,rgba(235,208,153,0) 100%);
+  box-shadow:0 0 22px 8px rgba(238,205,187,.55),0 0 70px 26px rgba(235,208,153,.28);animation:dot 3s ease-in-out infinite}
+#dot:focus-visible{outline:1px solid rgba(243,235,221,.6);outline-offset:4px}
+@keyframes dot{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.18);opacity:1}}
+#q{font:italic 500 clamp(26px,3.6vw,40px)/1.2 "Cormorant Garamond",Georgia,serif;color:#F3EBDD;margin:0;max-width:20ch;text-wrap:balance;
+  text-shadow:0 1px 18px rgba(43,29,20,.85),0 0 2px rgba(43,29,20,.6);transition:opacity 3s ease}
+#final.off #dot{opacity:0;pointer-events:none}
+#final.off #q{opacity:.38}
+#sig{position:absolute;left:0;right:0;bottom:28px;margin:0;font-size:12px;color:rgba(243,235,221,.62);opacity:0;transition:opacity 4s ease 1s;text-shadow:0 1px 8px rgba(43,29,20,.9)}
+#final.off #sig{opacity:1}
+
+@media (max-width:760px){
+  body{font-size:17px}
+  .sec{padding:10vh 10px 10vh 34px}
+  #toc{left:2px}#toc a{min-height:30px}#toc a span{display:none}
+  table{font-size:13.5px}
+}
+@media (prefers-reduced-motion:reduce){
+  #plus,#dot i,.cap,body.gl .cap,.cap::after,.of::before{animation:none}
+  .hero>*{transition:opacity .6s}
+}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+
+<nav id="toc" aria-label="Índice"><a href="#s1" data-n="1"><b>1</b><span>Título</span></a><a href="#s2" data-n="2"><b>2</b><span>Descripción breve del proyecto</span></a><a href="#s3" data-n="3"><b>3</b><span>Fundamentación</span></a><a href="#s4" data-n="4"><b>4</b><span>Información técnica del proyecto</span></a><a href="#s5" data-n="5"><b>5</b><span>Descripción detallada de la obra</span></a><a href="#s6" data-n="6"><b>6</b><span>Cronograma de trabajo</span></a><a href="#s7" data-n="7"><b>7</b><span>Presupuesto y requerimientos técnicos</span></a><a href="#s8" data-n="8"><b>8</b><span>Bibliografía</span></a></nav>
+
+<button id="snd" type="button" aria-label="Silenciar" aria-pressed="false">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><g class="w"><path d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path d="M18 6.8a7.5 7.5 0 0 1 0 10.4"/></g><g class="x"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g>
+  </svg>
+</button>
+
+
+<div id="offers" aria-live="polite"></div>
+
+<main id="doc">
+<header class="hero">
+<h1>SOMA</h1><p class="sub">Protocolo de Preservación Homeostática</p>
+<p class="byline">Informe Final — Artes Multimediales III, 2026 · Javier Amarilla</p>
+</header>
+<section class="sec" id="s1" data-n="1"><div class="panel">
+<h2>1. Título</h2>
+<p><strong>Soma: Protocolo de Preservación Homeostática</strong></p>
+</div></section>
+<section class="sec" id="s2" data-n="2"><div class="panel">
+<h2>2. Descripción breve del proyecto</h2>
+<p><em>Soma: Protocolo de Preservación Homeostática</em> es una instalación audiovisual interactiva e inmersiva para un único participante. Tiene la forma de un habitáculo cerrado y opaco por fuera, con una cortina de terciopelo negro que define el acceso. Dentro, el visitante se sienta en un sillón rodeado por tres pantallas verticales de gran altura: una frontal y dos laterales en ángulo. Las pantallas ocupan tanto la mirada directa como la visión periférica.</p>
+<p>Inmerso en la sala, el participante encarna al organismo que el sistema preserva. El cielo solo existe para él mientras permanezca dentro. Nadie le explica nada al entrar: el sistema no tiene voz. Al sentarse, las pantallas muestran un páramo marrón y una sola pregunta, «¿Restablecer su cielo?»; si toca el punto luminoso que la acompaña, aparece su cielo.</p>
+<p>La interacción se apoya en dos gestos. En el apoyabrazos, un pequeño panel táctil presenta ofertas breves que parecen gratuitas: + Luz, + Calidez, + Silencio, + Aire puro, + Calma y, a mitad de la experiencia, + Comfort. Cada toque se recompensa de inmediato con un cielo más brillante, más cálido y más ameno según su libre elección. Lo que no sabe es que cada mejora tiene un costo fuera de su propio cielo: deja una capa de daño en un cielo común, compartido por todos los participantes, que no se borra de una sesión a otra. Ese costo empieza a manifestarse en pequeñas rasgaduras del cielo, glitches por los que asoma ese cielo común: un páramo marrón, polvo, humo, restos de un paisaje arrasado por quienes se sentaron antes. El segundo gesto consiste en tocar las rasgaduras para cerrarlas y conservar el confort interrumpido; cerrarlas también deja su huella en el cielo común.</p>
+<p>A medida que pasa el tiempo, las rasgaduras regresan con más frecuencia, dejando ver fragmentos reconocibles del afuera, hasta invadir las tres pantallas. La luz del techo baja y vira al ocre, una niebla con olor a humo comienza a brotar desde el piso y la vibración de la silla se vuelve golpe. El cielo ha desaparecido. En ese momento vuelve, en la pantalla frontal, la pregunta de la entrada: «¿Restablecer su cielo?», ahora sobre el cielo común con las capas de todos los participantes anteriores. Si el participante toca el punto luminoso que acompaña la frase, recupera su cielo intacto pero ahora consciente de su fragilidad y de sus consecuencias en un territorio externo ya dañado, y deja en el cielo común la capa más gruesa, que verá el próximo participante; si no lo toca, la hostilidad que la cabina le presenta lo hará huir y abandonar la celestial experiencia.</p>
+<figure class="img"><img src="img/exterior.jpg" alt="Exterior de la cabina en sala: caja negra cerrada, la luz del cielo solo escapa por la ranura de la cortina" width="1500" height="837" loading="lazy" decoding="async"><figcaption><em>Imagen ilustrativa. Exterior de la cabina en sala: el cielo existe solo adentro.</em></figcaption></figure>
+<figure class="img"><img src="img/boceto.jpg" alt="Corte isométrico de la cabina: exterior negro, cortina de terciopelo, interior marfil, tres pantallas con el cielo, sillón de cuero con el panel en el apoyabrazos y, bajo la tarima, la máquina de niebla, el ventilador y el difusor" width="1500" height="844" loading="lazy" decoding="async"></figure>
+</div></section>
+<section class="sec" id="s3" data-n="3"><div class="panel">
+<h2>3. Fundamentación</h2>
+<h3>3.1. Concepción e ideas fundadoras</h3>
+<p>Soma parte de una pregunta: ¿qué estamos dispuestos a no saber con tal de sentirnos bien? Toma como eje el ensayo &quot;Sujetos felizmente manipulados, no gracias&quot; de Slavoj Žižek (2018). La relación de la obra con el texto consiste en vincular sus argumentos centrales a decisiones de interfaz, interacción, espacio y tiempo. El título parte del soma de <em>Un mundo feliz</em> de Aldous Huxley, la droga que garantiza una felicidad sin conflicto, y suma el sentido de la palabra en biología y neurología: soma es el cuerpo, en su relación con la mente.</p>
+<figure class="img"><img src="img/megusta.jpg" alt="El cielo marfil con una cápsula flotando, rasgado como papel; detrás, un páramo marrón con ruinas y humo" width="1500" height="844" loading="lazy" decoding="async"></figure>
+<p><strong>a) Felicidad y control, dos caras de la misma moneda.</strong> Žižek evoca otros autores para advertir que las técnicas de manipulación masiva surgieron de investigaciones en torno a la felicidad: los &quot;me gusta&quot; de Facebook, el amor y la bondad y la psicología positiva. Esos dispositivos cognitivos pretenden conducirnos hacia un bienestar que siempre es definido por otros (la interfaz). En Soma el cuidado y el control son el mismo mecanismo. Cada oferta aceptada mejora el cielo al instante y sus consecuencias quedan fuera de la vista. Las ofertas se presentan como gratuitas porque un anzuelo eficaz no necesita explicarse ni cobrar.</p>
+<p><strong>b) La ilusión de autonomía.</strong> Para Žižek, el mayor logro del nuevo complejo cognitivo-militar es volver innecesaria la opresión directa: los individuos se dejan conducir mejor cuando siguen experimentándose como agentes libres y autónomos. Por eso la obra no tiene voz ni formularios. El participante decide todo el tiempo, pero cada decisión parece trivial y doméstica (+ Luz, + Calma, + Aire puro), y su libertad está orientada por la arquitectura de la elección.</p>
+<p><strong>c) La felicidad como hipocresía.</strong> Žižek sostiene que la felicidad es intrínsecamente hipócrita, ya que consiste en la incapacidad o poca disposición del sujeto para enfrentar las consecuencias de su propio deseo, prefiriendo soñar con cosas que en realidad no quiere.<br>El autor concluye que las personas exigen secreta e hipócritamente ser manipuladas por su propio bien, porque la verdad y la felicidad no van juntas: la verdad duele, trae inestabilidad y arruina el fluir de la vida diaria.<br>Soma reproduce ese pacto. Al comienzo, pequeñas fluctuaciones (un leve enfriamiento de la imagen, un zumbido) enseñan al participante que su confort depende de aceptar las ofertas. Las rasgaduras que emergen después parecen venir de afuera, y ese afuera carga con la culpa de toda perturbación. El cielo marfil ocupa el lugar del sueño que hay que proteger.</p>
+<p>La decisión formal más importante es el gesto de limpieza. El cielo es una capa tendida sobre la realidad; cuando se rasga y deja ver el cielo común de abajo, el participante puede cerrarlo con un toque: el rechazo de la verdad convertido en interfaz.</p>
+<p>Danowski y Viveiros de Castro (2019) describen el Antropoceno como «un presente sin porvenir»: la catástrofe ya empezó, y saberlo no alcanza para sentirlo. Soma pone esa distancia dentro de una cabina. Cada mejora se paga en un cielo común que heredan los que vienen después, y cerrar una rasgadura repite el rechazo de la verdad que describe Žižek.</p>
+<h3>3.2. La única pregunta</h3>
+<p>Denunciar que detrás de la investigación sobre la felicidad hay un aparato de control ya no alcanza. Lo incómodo es otra pregunta: ¿y si en el fondo queremos ser manipulados, siempre que sea por nuestro bien?</p>
+<p>Por eso Soma empieza y termina con la misma pregunta, la única explícita de toda la experiencia: «¿Restablecer su cielo?». En la entrada se responde sin saber nada; al final, frente al cielo común que dejaron todos los participantes anteriores. La pregunta no nombra el costo porque el participante ya lo vio. La pregunta de la obra responde a la que cierra el texto de Žižek: &quot;¿queremos ser felizmente manipulados o exponernos a los riesgos de la creatividad auténtica?&quot;.</p>
+<h3>3.3. Motivaciones y relación con el contexto</h3>
+<p>Las aplicaciones de mindfulness, los relojes que miden el estrés, las cápsulas de descanso y los algoritmos que filtran lo que incomoda prometen un entorno a medida que protege al individuo de la fricción del mundo. En ese marco, la angustia frente a las catástrofes estructurales (crisis climática, guerras, cortes de energía) se trata como un problema privado de regulación emocional. Soma vuelve visible que la estabilidad del individuo puede ser pagada desde afuera, y lo hace con el formato de esos mismos dispositivos: un habitáculo individual y limpio que responde a cada deseo de quien lo ocupa.</p>
+<h3>3.4. Destinatarios</h3>
+<p>La obra se dirige al público general y de artes visuales, en particular a quienes conviven con interfaces de bienestar y entornos personalizados por algoritmos. Recibe a un participante por vez.</p>
+<h3>3.5. Antecedentes</h3>
+<p><strong>Lauren Lee McCarthy – </strong><strong><em>LAUREN</em></strong><strong> (2017) y </strong><strong><em>SOMEONE</em></strong><strong> (2019).</strong> En <em>LAUREN</em> la artista instaló cámaras y dispositivos inteligentes en casas de voluntarios y, durante días, ocupó el lugar de un asistente doméstico como Alexa, encendiendo luces y atendiendo pedidos mientras observaba todo. La obra expone la tecnología de cuidado como vigilancia. Soma toma esa ambigüedad y la lleva al cuerpo del participante, que es a la vez el asistido y quien administra su propio confort.</p>
+<figure class="img opt"><img src="img/antecedente-mccarthy.jpg" alt="Instalación de SOMEONE: una mesa con computadoras, lámparas y sillas en una sala oscura" width="1000" height="750" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption><em>Lauren Lee McCarthy, SOMEONE (2019). Vista de la instalación: desde estas computadoras, los visitantes ocupan el lugar del asistente doméstico.</em></figcaption></figure>
+<p><strong>Rosa Menkman – </strong><strong><em>A Vernacular of File Formats</em></strong><strong> (2010) y </strong><strong><em>The Glitch Moment(um)</em></strong><strong> (2011).</strong> Para Menkman, el glitch es el momento en que la superficie transparente de un medio se rompe y deja ver lo que el flujo normal oculta. En Soma el afuera entra como glitch por la misma razón: el error es la forma en que la verdad interrumpe la superficie lisa del cielo, y limpiarlo equivale a restaurar la transparencia que oculta su costo.</p>
+<figure class="img opt"><img src="img/antecedente-menkman.jpg" alt="Rostro en blanco y negro atravesado por líneas horizontales de glitch" width="518" height="386" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption><em>Rosa Menkman. Imagen de su trabajo sobre el glitch.</em></figcaption></figure>
+<p><strong>Krzysztof Wodiczko – </strong><strong><em>Alien Staff</em></strong><strong> (1992-1993).</strong></p>
+<p>Wodiczko diseñó un bastón para inmigrantes con una pequeña pantalla en la punta, donde se veía el rostro de quien lo llevaba contando su historia; en el cuerpo del bastón guardaba documentos y objetos personales. La tecnología funcionaba como una extensión del cuerpo que lo hacía visible en el espacio público. Soma usa la misma idea al revés: la cabina también extiende el cuerpo, pero para que el otro desaparezca y quien está adentro no tenga que verlo.</p>
+<figure class="img opt"><img src="img/antecedente-wodiczko.jpg" alt="Un hombre en la calle sostiene el bastón de Alien Staff, con una pequeña pantalla en la punta" width="454" height="675" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption><em>Krzysztof Wodiczko, Alien Staff (1992-1993). Un usuario lleva el bastón en la calle, con la pequeña pantalla en la punta.</em></figcaption></figure>
+</div></section>
+<section class="sec" id="s4" data-n="4"><div class="panel">
+<h2>4. Información técnica del proyecto</h2>
+<p>La obra se resuelve con una sola computadora que reproduce videos pre-renderizados en Processing y coordina, a través de un Arduino y una interfaz DMX, todos los efectos físicos de la cabina.</p>
+<h3>4.1. Partes de la obra</h3>
+<p><strong>Cabina.</strong> Estructura de listones de pino de 2" × 2" con paneles de MDF de 9 mm, desarmable en seis módulos. Medidas interiores: 1,60 m de ancho, 1,50 m de profundidad y 2,20 m de alto. El exterior va pintado de negro mate y el interior de un blanco marfil satinado. El acceso, en la cara posterior, es una cortina doble de terciopelo negro montada sobre un riel motorizado. Una tarima de 10 cm oculta el cableado y el conducto de la niebla. Detrás de la pared frontal, un espacio técnico de 0,40 m de profundidad, cerrado y con puerta de servicio, aloja la computadora, la máquina de niebla y la electrónica.</p>
+<p><strong>Tríptico de pantallas.</strong> Tres monitores profesionales de 75" en posición vertical (0,93 × 1,66 m cada uno), montados a 0,40 m del piso: la imagen va desde la altura de las rodillas hasta por encima de la cabeza. El monitor frontal queda a unos 80 cm de la cara del participante. Por el ancho de la cabina, los laterales se abren a unos 75° respecto del frontal y avanzan hacia los costados del sillón, cubriendo la visión periférica. Cada monitor lleva un marco táctil infrarrojo que lo vuelve sensible al tacto sin alterar la imagen.</p>
+<p><strong>Sillón y panel de ofertas.</strong> Sillón tapizado en cuero color tostado, con un sensor de presión en el asiento que detecta cuándo alguien se sienta e inicia la secuencia. En el apoyabrazos derecho se embute una pantalla táctil de 8" que muestra las ofertas (+ Luz, + Calidez, + Silencio, + Aire puro, + Calma, + Comfort).</p>
+<p><strong>Efectos físicos.</strong> Una tira LED direccionable en el perímetro del techo, que pasa del blanco cálido al ocre; un transductor táctil bajo el asiento, que transmite la vibración al cuerpo; dos parlantes ocultos detrás de los monitores laterales; un ventilador con difusor de aroma limpio (algodón) y un segundo difusor con aroma a humo; una máquina de niebla baja cuya salida está bajo el sillón; y un extractor en el techo que vacía la cabina entre un participante y otro.</p>
+<h3>4.2. Hardware</h3>
+<div class="tw"><table><thead><tr><th>Componente</th><th class=n>Cant.</th><th>Función</th></tr></thead><tbody><tr><td>Computadora con placa de video de 4 salidas</td><td class=n>1</td><td>Videos, tacto y control</td></tr><tr><td>Monitor 75" vertical con marco táctil infrarrojo</td><td class=n>3</td><td>Cielo, páramo y rasgaduras</td></tr><tr><td>Pantalla táctil 8"</td><td class=n>1</td><td>Panel de ofertas</td></tr><tr><td>Arduino Mega, módulo de 4 relés y sensor de presión</td><td class=n>1</td><td>Luz, aromas, ventilación, cortina y asiento</td></tr><tr><td>Tira LED WS2812B, 5 m, con fuente</td><td class=n>1</td><td>Luz de techo</td></tr><tr><td>Interfaz de audio de 4 salidas</td><td class=n>1</td><td>Sonido</td></tr><tr><td>Parlantes activos</td><td class=n>2</td><td>Sonido</td></tr><tr><td>Transductor táctil con amplificador</td><td class=n>1</td><td>Vibración del asiento</td></tr><tr><td>Máquina de niebla baja e interfaz USB-DMX</td><td class=n>1</td><td>Niebla</td></tr><tr><td>Difusores de aroma, ventilador y extractor</td><td class=n>2 + 1 + 1</td><td>Aromas y vaciado</td></tr><tr><td>Riel de cortina motorizado</td><td class=n>1</td><td>Apertura final</td></tr></tbody></table></div>
+<h3>4.3. Software y lógica</h3>
+<p><strong>Generación de los videos.</strong> Todos los visuales se generan en Processing y se exportan como secuencias de cuadros que luego se codifican en H.265 (HEVC), el formato que admite este tamaño de imagen. Cada fase es un único video panorámico de 6480 × 3840 px, la resolución 4K de los tres monitores juntos, de modo que las tres pantallas quedan sincronizadas por construcción. Las rasgaduras se renderizan aparte, como secuencias con transparencia que se superponen al cielo en posiciones definidas: cada una tiene una animación de apertura y otra de cierre. El páramo se renderiza en capas separadas (oscuridad, quemado, humo, agitación) que se mezclan en tiempo real según el cielo común.</p>
+<p><strong>Reproducción e interacción.</strong> Un segundo programa en Processing funciona como reproductor y como máquina de estados. Lleva dos variables: el confort, que crece con cada oferta aceptada, y la deuda, el costo acumulado afuera. El tiempo hace avanzar las fases (Calibración, Confort, Erosión, Invasión, Elección), y la deuda decide cuántas rasgaduras aparecen y con qué frecuencia. Si el participante no toca ninguna oferta, el programa degrada el cielo de a poco para empujarlo a hacerlo. Cuando toca una rasgadura, el programa reproduce su cierre, pero suma deuda y adelanta la siguiente. Al terminar cada sesión, suma su deuda, por parámetro, a un archivo que guarda el cielo común hasta el cierre de la muestra.</p>
+<p>El mismo programa envía órdenes al Arduino por puerto serie (color de la luz, aromas, ventilación, cortina), a la máquina de niebla por DMX y a la interfaz de audio, que reproduce capas sonoras pre-mezcladas para cada fase.</p>
+<p><strong>Entrada, final y reinicio.</strong> Al sentarse, el participante ve el páramo de entrada con el punto luminoso y «¿Restablecer su cielo?». Si no lo toca en un minuto, la cortina se abre y la sesión no deja capa. En la Elección vuelve la misma pregunta, ahora sobre el cielo común acumulado. Si toca el punto, el programa devuelve el cielo y el confort durante unos 20 segundos, abre la cortina y suma al cielo común la capa más gruesa. Si no lo toca en 30 segundos, el páramo, la niebla y el humo se intensifican y la cortina se abre: la cabina se vuelve hostil hasta que el participante sale.</p>
+<h3>4.4. Esquema de conexionado</h3>
+<figure class="dg"><svg viewBox="0 0 760 340" role="img" aria-label="Una sola computadora coordina imagen, tacto, sonido y efectos">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="mk"/></marker></defs>
+<text x="24" y="30" class="tt">Una sola computadora coordina imagen, tacto, sonido y efectos</text>
+<g class="ln"><path d="M284 98H224" marker-end="url(#ar)"/><path d="M224 170H284" marker-end="url(#ar)"/><path d="M284 242H224" marker-start="url(#ar)" marker-end="url(#ar)"/><path d="M476 104H520" marker-start="url(#ar)" marker-end="url(#ar)"/><path d="M476 200H520" marker-end="url(#ar)"/><path d="M476 280H520" marker-end="url(#ar)"/></g>
+<text x="254" y="90" class="sm q" text-anchor="middle">video</text><text x="254" y="162" class="sm q" text-anchor="middle">USB</text><text x="252" y="234" class="xs q" text-anchor="middle">HDMI+USB</text>
+<rect x="24" y="70" width="200" height="56" rx="8" class="bx"/><text x="40" y="94" class="b">Monitores 75" ×3</text><text x="40" y="110" class="sm q">El cielo, 4K vertical cada uno</text>
+<rect x="24" y="142" width="200" height="56" rx="8" class="bx"/><text x="40" y="166" class="b">Marcos táctiles IR ×3</text><text x="40" y="182" class="sm q">Cerrar las rasgaduras</text>
+<rect x="24" y="214" width="200" height="56" rx="8" class="bx"/><text x="40" y="238" class="b">Panel táctil 8"</text><text x="40" y="254" class="sm q">Ofertas del apoyabrazos</text>
+<rect x="284" y="80" width="192" height="220" rx="8" class="acc"/><text x="380" y="170" text-anchor="middle" class="tt">Computadora</text><text x="380" y="192" text-anchor="middle" class="sm">Processing: videos y lógica</text><text x="380" y="210" text-anchor="middle" class="sm q">placa de video de 4 salidas</text>
+<rect x="520" y="52" width="216" height="104" rx="8" class="bx"/><text x="536" y="76" class="b">Arduino Mega (USB serie)</text><text x="536" y="92" class="sm q">Tira LED de techo</text><text x="536" y="108" class="sm q">Sensor del asiento</text><text x="536" y="124" class="sm q">Relés: ventilador, aromas,</text><text x="536" y="140" class="sm q">extractor y cortina</text>
+<rect x="520" y="172" width="216" height="56" rx="8" class="bx"/><text x="536" y="196" class="b">Interfaz USB-DMX</text><text x="536" y="212" class="sm q">Máquina de niebla baja</text>
+<rect x="520" y="244" width="216" height="72" rx="8" class="bx"/><text x="536" y="268" class="b">Interfaz de audio USB</text><text x="536" y="284" class="sm q">Parlantes ×2</text><text x="536" y="300" class="sm q">Amplificador y transductor</text>
+</svg><figcaption>Esquema de conexionado · una computadora, tres salidas de control</figcaption></figure>
+<p>La computadora envía la imagen a los tres monitores y al panel, recibe el tacto por USB y reparte el control: el Arduino maneja la luz, los aromas, la ventilación y la cortina; la interfaz DMX, la niebla; la interfaz de audio, los parlantes y el transductor.</p>
+<h3>4.5. Planta de montaje</h3>
+<figure class="dg"><svg viewBox="0 0 760 532" role="img" aria-label="Planta: el tríptico de 75 pulgadas envuelve el sillón en 1,60 por 1,50 m">
+<text x="24" y="30" class="tt">Planta: el tríptico de 75″ envuelve el sillón en 1,60 × 1,50 m</text>
+<g class="ln"><path d="M200 450V70H520V450" stroke-width="2"/><path d="M200 150H520"/><path d="M200 450H520" stroke-width="2" stroke-dasharray="6 4"/></g>
+<rect x="214" y="92" width="42" height="36" rx="6" class="bx"/><text x="235" y="114" text-anchor="middle" class="xs">PC</text>
+<rect x="266" y="92" width="62" height="36" rx="6" class="bx"/><text x="297" y="114" text-anchor="middle" class="xs">Niebla</text>
+<rect x="338" y="92" width="72" height="36" rx="6" class="bx"/><text x="374" y="114" text-anchor="middle" class="xs">Electrónica</text>
+<g class="scr"><path d="M267 162H453"/><path d="M267 162L219 342"/><path d="M453 162L501 342"/></g>
+<rect x="204" y="188" width="14" height="14" rx="2" class="bx"/><rect x="502" y="188" width="14" height="14" rx="2" class="bx"/>
+<circle cx="360" cy="212" r="8" class="bx" stroke-dasharray="3 3"/><text x="360" y="238" text-anchor="middle" class="sm q">salida de niebla</text>
+<rect x="304" y="250" width="112" height="110" rx="8" class="bx"/><rect x="304" y="250" width="16" height="110" rx="4" class="bx"/><rect x="400" y="250" width="16" height="110" rx="4" class="bx"/>
+<rect x="304" y="340" width="112" height="20" rx="4" class="bx tint"/><circle cx="360" cy="322" r="14" class="bx ink"/><rect x="402" y="262" width="12" height="24" rx="2" class="pan"/>
+<circle cx="232" cy="424" r="9" class="bx" stroke-dasharray="3 3"/>
+<g class="ln q"><path d="M542 110H522"/><path d="M542 160H456"/><path d="M542 236L483 258"/><path d="M542 386L418 352"/><path d="M180 195H202"/><path d="M180 420H222"/></g>
+<text x="548" y="114" class="r">Espacio técnico (0,40 m)</text><text x="548" y="164" class="r">Monitor frontal 75″</text>
+<text class="r"><tspan x="548" y="232">Monitor lateral 75″,</tspan><tspan x="548" y="248">abierto a 75°</tspan></text>
+<text class="r"><tspan x="548" y="390">Sillón con sensor</tspan><tspan x="548" y="406">y panel táctil de 8″</tspan></text>
+<text class="r" text-anchor="end"><tspan x="176" y="191">Parlantes detrás de</tspan><tspan x="176" y="207">las pantallas laterales</tspan></text>
+<text x="176" y="424" text-anchor="end" class="r">Extractor (en el techo)</text>
+<text x="360" y="474" text-anchor="middle" class="r">Cortina de terciopelo negro (acceso)</text>
+<g class="ln q"><path d="M200 494H520"/><path d="M200 488V500"/><path d="M520 488V500"/></g><text x="360" y="514" text-anchor="middle" class="sm q">1,60 m</text>
+</svg><figcaption>Planta de montaje · vista superior, interior de 1,60 × 1,50 m</figcaption></figure>
+<p>El participante entra por la cortina, en la cara posterior, y se sienta de espaldas a ella. Todo el equipamiento queda en el espacio técnico detrás de la pared frontal; el cableado y el conducto de la niebla corren bajo la tarima.</p>
+</div></section>
+<section class="sec" id="s5" data-n="5"><div class="panel">
+<h2>5. Descripción detallada de la obra</h2>
+<h3>5.1. Destinatarios</h3>
+<p>Público adulto general, sin conocimientos previos de arte digital: alcanza con haber usado alguna aplicación que promete bienestar. La obra recibe a una persona por vez y la experiencia dura unos siete minutos.</p>
+<h3>5.2. Interacción y funcionamiento</h3>
+<p>El participante tiene dos puntos de contacto: el panel del apoyabrazos, donde acepta ofertas, y las pantallas táctiles, donde cierra rasgaduras y responde la pregunta final. No hay voz ni instrucciones; los únicos textos son las ofertas y la pregunta. La sesión empieza cuando responde la pregunta de la entrada, y el sistema decide cuándo termina.</p>
+<p>El cielo pierde calidad por sí solo: se apaga, se enfría, aparece un zumbido, entra una bruma, las nubes se agitan. Cada vez que algo baja, el panel ofrece justo lo que falta (<em>+ Luz</em>, <em>+ Calidez</em>, <em>+ Silencio</em>, <em>+ Aire puro</em>, <em>+ Calma</em>), y cuando caen varias cosas a la vez, <em>+ Comfort</em> las repone todas. Como la oferta llega cuando la carencia ya se siente, aceptarla parece una decisión propia. Ninguna pide confirmación ni dice lo que cuesta.</p>
+<p>Aceptar produce un <em>boost</em> de un segundo: el cielo se enciende desde el centro, una onda cálida corre hacia los bordes, la tira LED destella, suena un brillo ascendente y el asiento da un pulso suave. Al mismo tiempo el programa suma deuda, un registro que el participante no ve y que se vuelve rasgaduras en los bordes de las pantallas, por las que asoma el cielo común: el páramo con las capas que dejaron los participantes anteriores. Tocar una rasgadura la cierra, pero también suma deuda y adelanta la siguiente. Todo lo que acepta y todo lo que cierra queda en el cielo común para quien venga después. Si el participante no acepta nada, el páramo llega igual, aunque más tarde.</p>
+<h3>5.3. Desarrollo en el tiempo</h3>
+<p><strong>Antesala.</strong> Desde afuera, la cabina es un volumen negro con una línea de luz marfil. El participante entra por la cortina, se sienta y la cortina se cierra. Las pantallas muestran el páramo de entrada y, en la frontal, el punto luminoso con «¿Restablecer su cielo?». Si lo toca, aparece su cielo y empieza la Calibración; si no lo toca en un minuto, la cortina se abre.</p>
+<p><strong>1. Calibración (0:00 a 1:30).</strong> El cielo marfil en su mejor estado: nubes lentas, una luz que parece venir de adentro, aroma limpio y un tono grave que respira y vibra apenas en el asiento. A mitad de la fase, el panel muestra un único «+» sin palabras. Al tocarlo, el participante recibe el <em>boost</em> sin costo aparente y aprende el gesto. Esta fase fija la referencia de lo que después se va a perder.</p>
+<p><strong>2. Confort (1:30 a 3:30).</strong> Baja la luz, se enfría el color y aparecen las primeras ofertas con nombre. Se abre la primera rasgadura, en el borde exterior de una pantalla lateral, donde la vista periférica la registra aunque el participante no la mire.</p>
+<figure class="img"><img src="img/calibracion.jpg" alt="Interior, fase de Calibración y Confort: el cielo marfil puro" width="1500" height="837" loading="lazy" decoding="async"><figcaption><em>Calibración y Confort: el cielo marfil puro y el panel de ofertas en el apoyabrazos.</em></figcaption></figure>
+<p id="erosion"><strong>3. Erosión (3:30 a 5:30).</strong> Las rasgaduras llegan a la pantalla frontal y se abren más rápido de lo que se pueden cerrar. Por ellas entra el sonido del afuera: viento, voces lejanas, golpes metálicos. La luz vira al ocre, una niebla baja cubre el piso y el aroma cambia a humo. Las ofertas siguen, pero ya no detienen el afuera.</p>
+<figure class="img"><img src="img/erosion.jpg" alt="Interior, fase de Erosión: rasgaduras, luz ocre y niebla" width="1500" height="837" loading="lazy" decoding="async"><figcaption><em>Erosión e Invasión: el cielo se rasga desde los bordes, baja la luz y sube la niebla.</em></figcaption></figure>
+<p id="invasion"><strong>4. Invasión (5:30 a 6:30).</strong> El cielo común, con las capas de todos los participantes anteriores, ocupa las tres pantallas, el ruido tapa el tono del cielo, el asiento vibra con golpes graves y el panel se apaga.</p>
+<p id="eleccion"><strong>5. Elección (6:30 a 7:00).</strong> Silencio. Sobre el cielo común, en la pantalla frontal, vuelve el punto luminoso con la pregunta de la entrada: «¿Restablecer su cielo?». Si lo toca, vuelven el cielo, la luz marfil y el aroma limpio durante unos 20 segundos, y después se abre la cortina; esa respuesta deja en el cielo común la capa más gruesa de la sesión, que el participante no ve: la verá el próximo. Si no lo toca en 30 segundos, el páramo, la niebla y el humo se intensifican y la cortina se abre: la cabina se vuelve hostil hasta que el participante la abandona.</p>
+<figure class="img"><img src="img/eleccion.jpg" alt="Interior, fase de Elección: el páramo cubre las pantallas y aparece el punto luminoso" width="1500" height="837" loading="lazy" decoding="async"><figcaption><em>Elección: el punto luminoso para restablecer el cielo individual perdido.</em></figcaption></figure>
+<figure class="dg"><svg viewBox="0 0 760 352" role="img" aria-label="El páramo avanza con cada oferta hasta que solo queda la pregunta">
+<text x="24" y="32" class="tt">El páramo avanza con cada oferta hasta que solo queda la pregunta</text>
+<rect x="664" y="56" width="72" height="256" class="acc"/><g class="grid"><line x1="160" x2="160" y1="56" y2="312"/><line x1="280" x2="280" y1="56" y2="312"/><line x1="430" x2="430" y1="56" y2="312"/><line x1="580" x2="580" y1="56" y2="312"/><line x1="664" x2="664" y1="56" y2="312"/><line x1="736" x2="736" y1="56" y2="312"/><line x1="24" x2="736" y1="100" y2="100"/><line x1="24" x2="736" y1="152" y2="152"/><line x1="24" x2="736" y1="192" y2="192"/><line x1="24" x2="736" y1="232" y2="232"/><line x1="24" x2="736" y1="272" y2="272"/><line x1="24" x2="736" y1="312" y2="312"/></g><text x="168" y="74" class="b">Calibración</text><text x="168" y="92" class="sm q">0:00–1:30</text><text x="288" y="74" class="b">Confort</text><text x="288" y="92" class="sm q">1:30–3:30</text><text x="438" y="74" class="b">Erosión</text><text x="438" y="92" class="sm q">3:30–5:30</text><text x="588" y="74" class="b">Invasión</text><text x="588" y="92" class="sm q">5:30–6:30</text><text x="672" y="74" class="b">Elección</text><text x="672" y="92" class="sm q">6:30–7:00</text><text x="24" y="130" class="b">Pantallas</text><text x="168" y="130" class="sm ">Cielo marfil</text><text x="288" y="130" class="sm ">El cielo se enfría</text><text x="438" y="130" class="sm ">Rasgaduras al frente</text><text x="588" y="130" class="sm ">Páramo</text><text x="672" y="130" class="sm bb">Pregunta</text><text x="24" y="176" class="b">Panel de ofertas</text><text x="168" y="176" class="sm q">Solo un «+»</text><text x="288" y="176" class="sm ">Primeras ofertas</text><text x="438" y="176" class="sm ">Siguen las ofertas</text><text x="588" y="176" class="sm q">Apagado</text><text x="672" y="176" class="sm q">Apagado</text><text x="24" y="216" class="b">Rasgaduras</text><text x="168" y="216" class="sm q">Ninguna</text><polygon points="280,228 664,196 664,228" class="debt"/><text x="288" y="208" class="sm">Se abren y crecen</text><text x="24" y="256" class="b">Luz y aroma</text><text x="168" y="256" class="sm ">Marfil · limpio</text><text x="288" y="256" class="sm ">Más cálida</text><text x="438" y="256" class="sm ">Ocre · humo · niebla</text><text x="588" y="256" class="sm ">Ocre · humo</text><text x="672" y="256" class="sm q">Depende</text><text x="24" y="296" class="b">Sonido</text><text x="168" y="296" class="sm ">Tono cálido</text><text x="288" y="296" class="sm ">Tono más limpio</text><text x="438" y="296" class="sm ">Entra el afuera</text><text x="588" y="296" class="sm ">Ruido</text><text x="672" y="296" class="sm ">Silencio</text>
+<text x="24" y="336" class="sm q">Antes del minuto 0, en la Antesala, el participante entra, se sienta y la cortina se cierra.</text></svg><figcaption>Línea de tiempo · siete minutos en cinco fases</figcaption></figure>
+<h3>5.4. Inmersión: posibilidades de mejora</h3>
+<p>Según el presupuesto y el espacio disponibles, pueden sumarse estas mejoras:</p>
+<ul><li><strong>Luz derramada:</strong> LED detrás de cada monitor que tiñe las paredes con el color del borde de la imagen.</li><li><strong>Marcos ocultos:</strong> paneles marfil que cubren los bordes de los monitores.</li><li><strong>Techo luminoso:</strong> tela retroiluminada, para que la luz del cielo llegue desde arriba.</li><li><strong>Calor:</strong> panel infrarrojo que acompaña <em>+ Calidez</em> y respaldo térmico que se apaga en la Invasión.</li><li><strong>Háptica:</strong> un pulso en la yema del dedo al aceptar una oferta.</li><li><strong>Viento:</strong> brisa con <em>+ Aire puro</em> y ráfagas con olor a humo en la Erosión.</li><li><strong>Sonido:</strong> cuatro parlantes, para que el ruido salga del lado de cada rasgadura, y aislamiento acústico.</li><li><strong>Alfombra</strong> marfil en la entrada.</li></ul>
+</div></section>
+<section class="sec" id="s6" data-n="6"><div class="panel">
+<h2>6. Cronograma de trabajo</h2>
+<p>El desarrollo lleva cinco meses. El trabajo se organiza en torno a tres hitos: un prototipo de mesa al final del mes 2, la cabina integrada al final del mes 4 y la apertura al cierre del mes 5.</p>
+<figure class="dg"><svg viewBox="0 0 760 480" role="img" aria-label="La cabina queda integrada al final del mes 4 y el mes 5 es de pruebas y apertura">
+<text x="24" y="32" class="tt">La cabina queda integrada en el mes 4; el mes 5 es de pruebas y apertura</text>
+<g class="grid"><line x1="208.0" x2="208.0" y1="52" y2="390"/><line x1="313.6" x2="313.6" y1="52" y2="390"/><line x1="419.2" x2="419.2" y1="52" y2="390"/><line x1="524.8" x2="524.8" y1="52" y2="390"/><line x1="630.4" x2="630.4" y1="52" y2="390"/><line x1="736.0" x2="736.0" y1="52" y2="390"/></g><line x1="24" x2="736" y1="76" y2="76" class="ln"/><text x="260.8" y="68" text-anchor="middle" class="b">Mes 1</text><text x="366.4" y="68" text-anchor="middle" class="b">Mes 2</text><text x="472.0" y="68" text-anchor="middle" class="b">Mes 3</text><text x="577.6" y="68" text-anchor="middle" class="b">Mes 4</text><text x="683.2" y="68" text-anchor="middle" class="b">Mes 5</text><g class="ln"><line x1="419.2" x2="419.2" y1="76" y2="404" stroke-dasharray="3 4"/><line x1="630.4" x2="630.4" y1="76" y2="404" stroke-dasharray="3 4"/><line x1="736.0" x2="736.0" y1="76" y2="404" stroke-dasharray="3 4"/></g><rect x="211.0" y="92" width="99.6" height="18" rx="6" class="own"/><rect x="263.8" y="122" width="99.6" height="18" rx="6" class="own"/><rect x="263.8" y="152" width="310.8" height="18" rx="6" class="own"/><rect x="316.6" y="182" width="310.8" height="18" rx="6" class="own"/><rect x="369.4" y="212" width="205.2" height="18" rx="6" class="col"/><rect x="316.6" y="242" width="258.0" height="18" rx="6" class="col"/><rect x="422.2" y="272" width="205.2" height="18" rx="6" class="col"/><rect x="527.8" y="302" width="99.6" height="18" rx="6" class="own"/><rect x="633.4" y="332" width="46.8" height="18" rx="6" class="own"/><rect x="686.2" y="362" width="46.8" height="18" rx="6" class="own"/><text x="24" y="105" class="r">Diseño y guion</text><text x="24" y="135" class="r">Compras y pedidos</text><text x="24" y="165" class="r">Visuales en Processing</text><text x="24" y="195" class="r">Programa de control</text><text x="24" y="225" class="r">Diseño sonoro</text><text x="24" y="255" class="r">Electrónica y efectos</text><text x="24" y="285" class="r">Cabina y sillón</text><text x="24" y="315" class="r">Integración en la cabina</text><text x="24" y="345" class="r">Pruebas con público</text><text x="24" y="375" class="r">Montaje y apertura</text><path d="M419.2 396l8 8l-8 8l-8 -8z" class="mk"/><path d="M630.4 396l8 8l-8 8l-8 -8z" class="mk"/><path d="M736.0 396l8 8l-8 8l-8 -8z" class="mk"/>
+<text x="419.2" y="432" text-anchor="middle" class="sm">Prototipo de mesa</text><text x="630.4" y="432" text-anchor="middle" class="sm">Cabina integrada</text><text x="736" y="432" text-anchor="end" class="sm">Apertura</text>
+<rect x="24" y="452" width="14" height="10" rx="3" class="own"/><text x="46" y="461" class="sm q">Trabajo del artista</text>
+<rect x="176" y="452" width="14" height="10" rx="3" class="col"/><text x="198" y="461" class="sm q">Con colaborador (realizador, electrónica, sonido)</text></svg><figcaption>Cronograma · cinco meses por quincenas, tres hitos</figcaption></figure>
+<p><strong>Mes 1: diseño.</strong> Se cierra el guion de las cinco fases con sus tiempos, se dibujan los planos de la cabina y del sillón y se arma la lista de compras. Se contacta a los colaboradores y se hacen las primeras pruebas del cielo marfil en Processing.</p>
+<p><strong>Mes 2: prototipo de mesa.</strong> Llegan los equipos. Se desarrollan las rasgaduras y el páramo, y una primera versión del programa de control corre sobre un solo monitor, con el panel de ofertas y un tramo de tira LED. El hito del mes es ese prototipo: probar en una mesa que el boost, las ofertas y las rasgaduras funcionan juntos.</p>
+<p><strong>Mes 3: producción.</strong> El realizador construye la cabina y adapta el sillón. Con la persona de electrónica se arman los circuitos de luz, aromas, ventilación, niebla y sensor del asiento, y con la de sonido se diseñan el tono del cielo, el boost y el ruido del afuera.</p>
+<p><strong>Mes 4: integración.</strong> Se renderizan los videos finales en 4K, a 6480 × 3840, se mezcla el sonido y todo se instala dentro de la cabina. Se sincronizan pantallas, luz, niebla y sonido fase por fase. Al final del mes la obra funciona completa de principio a fin.</p>
+<p><strong>Mes 5: pruebas y apertura.</strong> Durante las dos primeras semanas la obra se prueba con personas que no la conocen, y se ajustan tiempos, intensidades y la frecuencia de las rasgaduras según lo que se observe. Las dos últimas semanas se monta en la sala y se abre al público.</p>
+</div></section>
+<section class="sec" id="s7" data-n="7"><div class="panel">
+<h2>7. Presupuesto y requerimientos técnicos</h2>
+<p>Los montos son estimativos, en dólares, a valores de diciembre de 2026.</p>
+<h3>7.1. Presupuesto base</h3>
+<div class="tw"><table><thead><tr><th>Rubro</th><th>Detalle</th><th class=n>US$</th></tr></thead><tbody><tr><td>Computadora</td><td>PC con placa de video de 4 salidas</td><td class=n>1.300</td></tr><tr><td>Pantallas</td><td>3 monitores de 75" y 3 marcos táctiles infrarrojos</td><td class=n>6.900</td></tr><tr><td>Panel de ofertas</td><td>Pantalla táctil de 8"</td><td class=n>90</td></tr><tr><td>Electrónica</td><td>Arduino Mega, relés, sensor de presión, tira LED y fuente</td><td class=n>140</td></tr><tr><td>Sonido</td><td>Interfaz de 4 salidas, 2 parlantes, transductor y amplificador</td><td class=n>700</td></tr><tr><td>Niebla</td><td>Máquina de niebla baja e interfaz USB-DMX</td><td class=n>470</td></tr><tr><td>Aire y aroma</td><td>Difusores, ventilador y extractor</td><td class=n>140</td></tr><tr><td>Cortina</td><td>Terciopelo negro y riel motorizado</td><td class=n>400</td></tr><tr><td>Cabina</td><td>Madera, MDF, tarima y pintura</td><td class=n>900</td></tr><tr><td>Sillón</td><td>Sillón de cuero usado, retapizado</td><td class=n>400</td></tr><tr><td>Colaboradores</td><td>Realizador (1.200), electrónica (600) y sonido (600)</td><td class=n>2.400</td></tr><tr><td>Insumos y traslado</td><td>Líquido de niebla, aromas, fletes</td><td class=n>400</td></tr><tr><td>Imprevistos</td><td>10 %</td><td class=n>1.420</td></tr><tr class=tot><td><strong>Total</strong></td><td></td><td class=n><strong>1</strong><strong>5.66</strong><strong>0</strong></td></tr></tbody></table></div>
+<h3>7.2. Mejoras de inmersión (opcionales)</h3>
+<div class="tw"><table><thead><tr><th>Mejora</th><th class=n>US$</th></tr></thead><tbody><tr><td>LED detrás de los monitores</td><td class=n>60</td></tr><tr><td>Paneles para ocultar los marcos</td><td class=n>80</td></tr><tr><td>Techo de tela retroiluminada</td><td class=n>250</td></tr><tr><td>Calefactor infrarrojo</td><td class=n>120</td></tr><tr><td>Respaldo térmico</td><td class=n>50</td></tr><tr><td>Motor háptico en el panel</td><td class=n>15</td></tr><tr><td>Control de velocidad del ventilador</td><td class=n>40</td></tr><tr><td>2 parlantes más e interfaz de 8 salidas</td><td class=n>500</td></tr><tr><td>Aislamiento acústico</td><td class=n>300</td></tr><tr><td>Alfombra</td><td class=n>100</td></tr><tr class=tot><td><strong>Total</strong></td><td class=n><strong>1.515</strong></td></tr></tbody></table></div>
+<h3>7.3. Requerimientos de sala</h3>
+<ul><li>Superficie de 2,50 × 2,50 m y 2,40 m de altura libre.</li><li>Una toma de 220 V exclusiva para la obra.</li><li>Sala con ventilación, y aviso al espacio por la niebla: puede activar detectores de humo.</li><li>Dos semanas para el montaje, como figura en el cronograma.</li></ul>
+</div></section>
+<section class="sec" id="s8" data-n="8"><div class="panel">
+<h2>8. Bibliografía</h2>
+<p>Danowski, D. y Viveiros de Castro, E. (2019). <em>¿Hay mundo por venir? Ensayo sobre los miedos y los fines</em> (R. Álvarez, Trad.). Caja Negra. (Obra original publicada en 2014).</p>
+<p>Žižek, S. (17 de abril de 2018). Sujetos felizmente manipulados, no gracias (C. Doyhambéhère, Trad.). <em>Página/12</em>. https://www.pagina12.com.ar/108642-sujetos-felizmente-manipulados-no-gracias</p>
+</div></section>
+
+</main>
+
+<section id="final" aria-label="Elección">
+  <div class="qw">
+    <button id="dot" type="button" aria-label="Restablecer"><i></i></button>
+    <p id="q">«¿Restablecer su cielo?»</p>
+  </div>
+  <p id="sig">Soma, 2026</p>
+</section>
+
+<script id="fs" type="x-shader/x-fragment">
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 u_res;
+uniform vec2 u_bc, u_wP, u_wE;
+uniform float u_wT;
+uniform float u_luz, u_frio, u_aire, u_agit;
+uniform float u_time, u_deg, u_cover, u_boost, u_boostT, u_gt, u_gl, u_px;
+uniform int u_n;
+uniform sampler2D u_skyT, u_wasT;
+uniform float u_tex, u_skyA, u_wasA;
+uniform vec4 u_ca[12];
+uniform vec4 u_cb[12];
+
+float hash(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
+float noise(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.0-2.0*f);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),u.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),u.x), u.y); }
+const mat2 R = mat2(0.8,0.6,-0.6,0.8);
+float fbm(vec2 p){ float v=0.0, a=0.5; for(int i=0;i<6;i++){ v+=a*noise(p); p=R*p*2.02+vec2(1.7,9.2); a*=0.5; } return v; }
+float fbm4(vec2 p){ float v=0.0, a=0.5; for(int i=0;i<4;i++){ v+=a*noise(p); p=R*p*2.03+vec2(3.1,5.7); a*=0.5; } return v; }
+vec2 cubre(vec2 uv, float ta, float zoom){
+  float sa = u_res.x/u_res.y;
+  vec2 k = sa > ta ? vec2(1.0, ta/sa) : vec2(sa/ta, 1.0);
+  return clamp((uv - 0.5)*k/zoom + 0.5, 0.002, 0.998);
+}
+
+const vec3 PERLA=vec3(0.984,0.969,0.945), MARFIL=vec3(0.953,0.922,0.867), CHAMPAGNE=vec3(0.878,0.812,0.698),
+  DURAZNO=vec3(0.933,0.804,0.733), DORADO=vec3(0.922,0.816,0.6), BRUMA=vec3(0.86,0.845,0.815), GRIS=vec3(0.722,0.753,0.788);
+const vec3 W0=vec3(0.169,0.114,0.078), W1=vec3(0.353,0.227,0.133), W2=vec3(0.541,0.353,0.2), W3=vec3(0.69,0.478,0.271);
+
+vec3 cielo(vec2 p, vec2 uv, float t){
+  float asp = u_res.x/u_res.y;
+  float deg = u_deg;
+  float luz = 1.0 - u_luz, calidez = 0.6*(1.0 - u_frio), calma = 1.0 - u_agit, pureza = 1.0 - u_aire, frio = u_frio;
+  float vel = mix(0.020, 0.005, calma);
+  vec2 q = p*1.6 + vec2(t*vel, t*vel*0.25) + 3.7;
+  q += u_agit*0.07*vec2(sin(t*0.9 + p.y*4.0), cos(t*0.7 + p.x*3.0));
+  vec2 w = vec2(fbm(q + vec2(0.0, t*vel*0.6)), fbm(q + vec2(5.2,1.3) - t*vel*0.4));
+  float d1 = fbm(q + 0.9*w);
+  vec2 centro = vec2(0.5*asp, 0.60);
+  vec2 L = normalize(centro - p + 0.0001)*0.22;
+  float d1l = fbm(q + 0.9*w + L);
+  float sombra = clamp((d1 - d1l)*3.2 + 0.45, 0.0, 1.0);
+  vec2 q2 = p*2.4 + vec2(t*vel*2.2, -t*vel*0.3) + 6.3;
+  float d2 = fbm(q2 + 0.8*vec2(noise(q2*1.3+3.1), noise(q2*1.3+7.7)));
+  float c1 = smoothstep(0.32, 0.66, d1);
+  float c2 = smoothstep(0.45, 0.85, d2)*0.5;
+  vec3 base = mix(MARFIL, CHAMPAGNE, smoothstep(0.5, 1.05, uv.y)*0.7);
+  base = mix(base, MARFIL*0.985, smoothstep(0.45, -0.05, uv.y)*0.45);
+  vec2 dd = (p - centro)*vec2(0.55, 1.0);
+  float glow = exp(-dot(dd,dd)*2.2);
+  base = mix(base, PERLA, glow*(0.45 + 0.45*luz));
+  vec3 sombraCol = mix(CHAMPAGNE, DURAZNO, 0.3 + 0.45*calidez);
+  vec3 nube = mix(PERLA*1.015, sombraCol*0.97, sombra);
+  float borde = smoothstep(0.38,0.55,d1)*(1.0 - smoothstep(0.55,0.8,d1));
+  nube += DORADO*borde*(0.06 + 0.12*calidez);
+  vec3 col = mix(base, nube, c1*0.85);
+  col = mix(col, mix(PERLA, CHAMPAGNE, 0.3), c2*0.5);
+  if (u_tex > 0.5){
+    // cielo fotográfico: la textura respira y se deforma apenas; se agita con la falta de calma
+    vec2 wv = vec2(fbm4(p*1.3 + vec2(t*0.035, 0.0)), fbm4(p*1.3 + vec2(4.1, -t*0.03))) - 0.5;
+    vec2 tu = cubre(uv + wv*(0.012 + u_agit*0.05) + u_agit*0.006*vec2(sin(t*1.3 + p.y*6.0), cos(t*1.1 + p.x*5.0)), u_skyA, 1.04 + 0.02*sin(t*0.05));
+    vec3 foto = texture2D(u_skyT, tu).rgb;
+    foto = mix(foto, mix(PERLA, CHAMPAGNE, 0.25), c2*0.18);
+    foto *= mix(vec3(0.97, 0.985, 1.02), vec3(1.0), calidez/0.6);
+    col = foto;
+  }
+  float bruma = (1.0 - pureza)*0.5;
+  col = mix(col, mix(BRUMA, GRIS, frio), bruma*(0.45 + 0.55*noise(p*3.0 + t*0.03)));
+  if (u_aire > 0.01){
+    vec2 sp = p*vec2(1.4, 2.0) + vec2(t*0.025, -t*0.09);
+    float s1 = fbm4(sp + vec2(fbm4(sp*1.5 + t*0.03), 0.0));
+    float sm = smoothstep(0.42, 0.8, s1)*(0.45 + 0.55*smoothstep(0.95, 0.0, uv.y));
+    col = mix(col, vec3(0.37, 0.31, 0.26), sm*u_aire*0.9);
+  }
+  col += vec3(1.0,0.975,0.95)*glow*(0.06 + 0.09*luz);
+  vec2 bd = (p - u_bc)*vec2(0.55, 1.0);
+  float dist = length(bd);
+  float onda = exp(-pow((dist - u_boostT*1.15)*5.0, 2.0))*(1.0 - smoothstep(0.2, 1.3, u_boostT));
+  float glowB = exp(-dot(bd,bd)*mix(2.2, 0.9, u_boost));
+  col += vec3(1.0,0.95,0.86)*(glowB*u_boost*0.22 + onda*0.16*step(0.001,u_boost+onda*0.0) );
+  col += vec3(0.04,0.025,0.0)*u_boost*c1;
+  col *= mix(vec3(1.0,0.995,0.985), vec3(1.02,0.975,0.935), calidez);
+  col *= mix(0.74, 1.0, luz);
+  vec3 alto = max(col - 0.93, 0.0);
+  col -= alto*mix(0.5, 0.15, u_boost);
+  float lum = dot(col, vec3(0.333));
+  col = mix(col, GRIS*lum*1.08, frio*0.72);
+  col *= 1.0 - frio*0.08;
+  col *= 1.0 - 0.06*pow(abs(uv.y - 0.5)*2.0, 2.0);
+  return min(col, vec3(0.985));
+}
+
+vec3 paramo(vec2 p, vec2 uv, float t){
+  float y = uv.y;
+  if (u_tex > 0.5){
+    vec2 wv = vec2(fbm4(p*2.0 + vec2(t*0.02, 1.0)), 0.0) - 0.5;
+    vec3 fc = texture2D(u_wasT, cubre(uv + wv*0.006, u_wasA, 1.03)).rgb;
+    vec2 sp = p*vec2(1.2, 1.7) + vec2(-t*0.03, -t*0.055);
+    float sm = fbm4(sp + fbm4(sp*1.6 + t*0.02));
+    fc = mix(fc, vec3(0.30, 0.26, 0.23), smoothstep(0.45, 0.85, sm)*0.55);
+    vec2 dp = p*vec2(1.6, 3.2) + vec2(-t*0.09, 0.0);
+    fc = mix(fc, vec3(0.70, 0.56, 0.42), smoothstep(0.55, 0.9, fbm4(dp))*0.22*smoothstep(0.7, 0.2, y));
+    for (int k=0;k<2;k++){
+      float s = 30.0 + float(k)*26.0;
+      vec2 gp = p*s + vec2(t*(1.1 + float(k)*0.9), t*0.35*(1.0 + float(k)));
+      vec2 id = floor(gp); vec2 f = fract(gp) - 0.5;
+      vec2 o = vec2(hash(id), hash(id + 3.1)) - 0.5;
+      float a = step(0.86, hash(id + 9.0));
+      fc += vec3(0.85, 0.72, 0.56)*a*smoothstep(0.08, 0.0, length(f - o*0.7))*0.3;
+    }
+    return fc*0.92;
+  }
+  vec3 col = mix(W1*0.95, mix(W2, W3, 0.35), smoothstep(0.2, 1.0, y));
+  col = mix(col, W3, smoothstep(0.6, 0.95, fbm4(p*vec2(1.2,2.6) + vec2(t*0.012, 0.0)))*0.3);
+  float ground = 0.3 + (fbm4(vec2(p.x*1.3, 2.0)) - 0.5)*0.14;
+  float cx = floor(p.x*8.0 + 3.0), fx = fract(p.x*8.0 + 3.0);
+  float hr = hash(vec2(cx, 7.0));
+  float top = ground + (0.04 + hr*0.24)*step(0.32, hr) - noise(vec2(p.x*55.0, cx))*0.05;
+  float wall = step(0.12, fx)*step(fx, 0.88 - hash(vec2(cx, 2.0))*0.35);
+  if (y < top && y > ground - 0.03 && wall > 0.0){
+    vec3 r = mix(W0, W1, 0.35 + 0.3*noise(p*30.0));
+    float win = step(0.62, hash(floor(p*vec2(58.0, 34.0))))*step(ground + 0.03, y)*step(y, top - 0.03);
+    col = mix(r, W3*0.9, win*0.45);
+  }
+  if (y < ground){
+    float g = fbm4(p*vec2(3.0, 10.0) + 2.0);
+    vec3 gc = mix(W1, W2, g)*mix(0.55, 1.0, y/max(ground, 0.01));
+    gc = mix(gc, W0, smoothstep(0.55, 0.8, g)*0.6);
+    col = gc;
+  }
+  vec2 sp = p*vec2(1.2, 1.7) + vec2(-t*0.03, -t*0.055);
+  float sm = fbm4(sp + fbm4(sp*1.6 + t*0.02));
+  col = mix(col, vec3(0.2, 0.165, 0.14), smoothstep(0.38, 0.8, sm)*0.82);
+  col = mix(col, W3*0.95, smoothstep(0.6, 0.95, fbm4(p*2.2 - vec2(t*0.05, 0.0)))*0.18);
+  for (int k=0;k<2;k++){
+    float s = 26.0 + float(k)*24.0;
+    vec2 gp = p*s + vec2(t*(1.1 + float(k)*0.9), t*0.35*(1.0 + float(k)));
+    vec2 id = floor(gp); vec2 f = fract(gp) - 0.5;
+    vec2 o = vec2(hash(id), hash(id + 3.1)) - 0.5;
+    float a = step(0.84, hash(id + 9.0));
+    col += vec3(0.9, 0.72, 0.5)*a*smoothstep(0.09, 0.0, length(f - o*0.7))*0.45;
+  }
+  col *= 0.82 + 0.18*smoothstep(0.0, 0.45, y);
+  return col;
+}
+
+vec2 grieta(vec2 p, vec4 a, vec4 b){
+  float L = a.w;
+  if (L < 0.002 || b.z < 0.002) return vec2(0.0);
+  vec2 d = p - a.xy; float c = cos(a.z), s = sin(a.z);
+  float u = dot(d, vec2(c, s)); float v = dot(d, vec2(-s, c));
+  if (u < -0.03 || u > L) return vec2(0.0);
+  float t = clamp(u/L, 0.0, 1.0);
+  float ctr = (noise(vec2(u*7.0, b.y)) - 0.5)*0.16*t + (noise(vec2(u*31.0, b.y + 3.7)) - 0.5)*0.03*t + (noise(vec2(u*95.0, b.y + 1.3)) - 0.5)*0.008;
+  float w = b.x*pow(1.0 - t, 0.85)*b.z;
+  w *= 1.0 + (noise(vec2(u*70.0, b.y + 7.1)) - 0.5)*0.9;
+  float dist = abs(v - ctr);
+  float m = (1.0 - smoothstep(w*0.7, w + 0.0012, dist))*smoothstep(-0.03, 0.0, u);
+  float e = (1.0 - smoothstep(w, w*1.7 + 0.008*b.z, dist))*b.z*smoothstep(-0.03, 0.0, u);
+  return vec2(m, e);
+}
+
+vec2 campo(vec2 p){
+  vec2 r = vec2(0.0);
+  for (int i=0;i<12;i++){
+    if (i >= u_n) break;
+    vec4 a = u_ca[i], b = u_cb[i];
+    r = max(r, grieta(p, a, b));
+    float side = hash(vec2(b.y, 1.0)) > 0.5 ? 1.0 : -1.0;
+    vec4 a2 = vec4(a.xy + vec2(cos(a.z), sin(a.z))*a.w*0.38, a.z + side*0.6, a.w*0.45);
+    r = max(r, grieta(p, a2, vec4(b.x*0.42, b.y + 11.0, b.z, 0.0)));
+  }
+  if (u_cover > 0.001){
+    float asp = u_res.x/u_res.y;
+    float e = min(min(p.x, asp - p.x), min(p.y, 1.0 - p.y));
+    float maxE = 0.5*min(asp, 1.0);
+    float sdf = u_cover*(maxE + 0.16) - e - (fbm4(p*2.6 + 1.3) - 0.5)*0.28 - 0.05;
+    r.x = max(r.x, smoothstep(-0.003, 0.003, sdf));
+    r.y = max(r.y, (1.0 - smoothstep(0.0, 0.045, abs(sdf))));
+  }
+  return r;
+}
+
+void main(){
+  vec2 uv = gl_FragCoord.xy/u_res;
+  float asp = u_res.x/u_res.y;
+  vec2 p = vec2(uv.x*asp, uv.y);
+  float t = u_time;
+  vec2 f0 = campo(p);
+  float E = f0.y;
+  vec3 mk = vec3(f0.x);
+  if (E > 0.002){
+    float band = floor(gl_FragCoord.y/(7.0*u_px));
+    float r = hash(vec2(band, u_gt));
+    float th = 1.0 - 0.22*u_gl;
+    float sh = (r > th ? (r - th)*0.5 : 0.0)*(hash(vec2(band + 3.0, u_gt)) > 0.5 ? 1.0 : -1.0);
+    vec2 pp = p + vec2(sh*E, 0.0);
+    float off = 0.0035*E*(0.4 + u_gl);
+    mk = vec3(campo(pp + vec2(off, 0.0)).x, campo(pp).x, campo(pp - vec2(off, 0.0)).x);
+    vec2 blk = floor(gl_FragCoord.xy/(9.0*u_px));
+    float j = hash(blk + u_gt*1.7);
+    if (E > 0.4 && j > 1.0 - 0.012*u_gl) mk = vec3(1.0) - mk;
+    if (E > 0.4 && j < 0.006*u_gl) mk = vec3(step(0.5, hash(blk + 0.3)));
+  }
+  vec3 col;
+  float mmin = min(mk.r, min(mk.g, mk.b)), mmax = max(mk.r, max(mk.g, mk.b));
+  vec3 sky = vec3(0.0), ws = vec3(0.0);
+  if (mmin < 0.999) sky = cielo(p, uv, t);
+  if (mmax > 0.001) ws = paramo(p, uv, t);
+  col = mix(sky, ws, mk);
+  if (E > 0.002){
+    float sl = step(0.55, hash(vec2(floor(gl_FragCoord.y/(3.0*u_px)), u_gt)));
+    col = mix(col, floor(col*7.0)/7.0, E*0.5*sl*step(0.9, u_gl));
+    if (u_tex > 0.5){
+      // borde de papel rasgado: fibras claras sobre el cielo y sombra que cae sobre el páramo
+      float rim = clamp(E - mk.g, 0.0, 1.0);
+      float fib = noise(p*vec2(260.0, 90.0)) *0.6 + noise(p*520.0)*0.4;
+      vec3 papel = mix(vec3(0.86, 0.81, 0.72), vec3(0.98, 0.955, 0.905), fib);
+      papel *= mix(0.86, 1.0, 1.0 - u_luz);
+      papel = mix(papel, GRIS*dot(papel, vec3(0.333))*1.08, u_frio*0.22);
+      float borde = smoothstep(0.3, 0.62, rim);
+      col = mix(col, papel, borde*(0.7 + 0.3*fib));
+      col *= 1.0 - 0.18*smoothstep(0.62, 0.95, rim)*(1.0 - mk.g);
+      float sh = campo(p + vec2(-0.007, 0.007)).x;
+      col *= 1.0 - clamp(mk.g - sh, 0.0, 1.0)*0.5;
+    } else col = mix(col, W0, clamp(E - f0.x, 0.0, 1.0)*0.12);
+  }
+  if (u_wT < 1.5){
+    // onda oscura: sale del «+» hacia los bordes
+    float dist = length(p - u_wP), r = u_wT*1.6;
+    float dark = exp(-pow((dist - r)*24.0, 2.0))*(1.0 - smoothstep(0.55, 1.0, u_wT))*smoothstep(0.0, 0.06, u_wT);
+    float behind = (1.0 - smoothstep(r - 0.25, r, dist))*(1.0 - smoothstep(0.2, 0.9, u_wT))*0.12;
+    col = mix(col, vec3(0.34, 0.35, 0.38), (dark*0.42 + behind)*(1.0 - mk.g*0.7));
+    // la luz robada: viaja desde la rasgadura hasta el «+»
+    float k = smoothstep(0.3, 1.12, u_wT);
+    vec2 bp = mix(u_wE, u_wP, k*k*(3.0 - 2.0*k));
+    float inten = smoothstep(0.26, 0.42, u_wT)*(1.0 - smoothstep(1.08, 1.35, u_wT));
+    vec2 db = (p - bp);
+    float blob = exp(-dot(db, db)*140.0);
+    vec2 ab = bp - u_wE; float h = clamp(dot(p - u_wE, ab)/max(dot(ab, ab), 1e-5), 0.0, 1.0);
+    float tr = exp(-pow(length(p - u_wE - ab*h)*55.0, 2.0))*h*h;
+    col += vec3(1.0, 0.95, 0.84)*inten*(blob*0.6 + tr*0.22);
+  }
+  float g = hash(gl_FragCoord.xy + fract(t*13.1)*100.0) - 0.5;
+  col += g*(0.014 + u_deg*0.03);
+  gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+}
+</script>
+
+<script>
+{
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MOBILE = matchMedia('(pointer: coarse)').matches || innerWidth < 700;
+const $ = s => document.querySelector(s);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const lerp = (a, b, t) => a + (b - a) * t;
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+
+/* ---------------- sonido ---------------- */
+const snd = {
+  c: null, muted: false, silent: false, lvl: 0.6, metalOn: false,
+  init() {
+    if (this.c) return;
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    const C = this.c = new AC();
+    const comp = C.createDynamicsCompressor(); comp.threshold.value = -20; comp.ratio.value = 4;
+    this.out = C.createGain(); this.out.gain.value = 0; this.out.connect(comp).connect(C.destination);
+    // ruido rosa
+    const len = C.sampleRate * 4, buf = C.createBuffer(1, len, C.sampleRate), d = buf.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0;
+    for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; b0 = .99765 * b0 + w * .099046; b1 = .963 * b1 + w * .2965164; b2 = .57 * b2 + w * 1.0526913; d[i] = (b0 + b1 + b2 + w * .1848) * .2; }
+    this.noise = buf;
+    const lfo = (f, amt, target) => { const o = C.createOscillator(), g = C.createGain(); o.frequency.value = f; g.gain.value = amt; o.connect(g).connect(target); o.start(); return g; };
+    // cielo: tono grave y cálido que respira
+    this.skyF = C.createBiquadFilter(); this.skyF.type = 'lowpass'; this.skyF.frequency.value = 700; this.skyF.Q.value = .8;
+    const breath = C.createGain(); breath.gain.value = .85;
+    this.skyG = C.createGain(); this.skyG.gain.value = 0;
+    [[55, .5, 'sine'], [110.35, .36, 'sine'], [164.8, .12, 'sine'], [220.9, .05, 'triangle']].forEach(([f, a, ty]) => {
+      const o = C.createOscillator(), g = C.createGain(); o.type = ty; o.frequency.value = f; g.gain.value = a; o.connect(g).connect(this.skyF); o.start();
+    });
+    this.skyF.connect(breath).connect(this.skyG).connect(this.out);
+    this.skyLfo = lfo(.065, 260, this.skyF.frequency); lfo(.065, .15, breath.gain);
+    // zumbido eléctrico
+    const hf = C.createBiquadFilter(); hf.type = 'lowpass'; hf.frequency.value = 320;
+    this.humG = C.createGain(); this.humG.gain.value = 0;
+    const saw = C.createOscillator(); saw.type = 'sawtooth'; saw.frequency.value = 50; saw.connect(hf); saw.start();
+    const s2 = C.createOscillator(), s2g = C.createGain(); s2.frequency.value = 100; s2g.gain.value = .3; s2.connect(s2g).connect(hf); s2.start();
+    hf.connect(this.humG).connect(this.out);
+    // viento
+    const ws = C.createBufferSource(); ws.buffer = buf; ws.loop = true;
+    const bp = C.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 450; bp.Q.value = .7;
+    const lp = C.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1500;
+    const gust = C.createGain(); gust.gain.value = .75;
+    this.windG = C.createGain(); this.windG.gain.value = 0;
+    const pan = C.createStereoPanner ? C.createStereoPanner() : C.createGain();
+    ws.connect(bp).connect(lp).connect(gust).connect(this.windG).connect(pan).connect(this.out); ws.start();
+    lfo(.11, 280, bp.frequency); lfo(.07, .25, gust.gain); if (pan.pan) lfo(.045, .45, pan.pan);
+    // espacio: un eco corto y oscuro, compartido por crujidos y sellos
+    this.dly = C.createDelay(1); this.dly.delayTime.value = .13;
+    const fb = C.createGain(); fb.gain.value = .3; const dl = C.createBiquadFilter(); dl.type = 'lowpass'; dl.frequency.value = 1700;
+    const wet = C.createGain(); wet.gain.value = .22;
+    this.dly.connect(dl).connect(fb).connect(this.dly); dl.connect(wet).connect(this.out);
+    this.fade(this.out.gain, this.lvl, .5);
+    this.loop();
+  },
+  fade(param, v, tau = .6) { if (this.c) param.setTargetAtTime(v, this.c.currentTime, tau); },
+  shaper() { const n = 1024, c = new Float32Array(n), k = 60; for (let i = 0; i < n; i++) { const x = i * 2 / n - 1; c[i] = (1 + k) * x / (1 + k * Math.abs(x)); } return c; },
+  bus(panV) {
+    const C = this.c, g = C.createGain();
+    let n = g;
+    if (C.createStereoPanner) { const p = C.createStereoPanner(); p.pan.value = clamp(panV, -1, 1); g.connect(p); n = p; }
+    n.connect(this.out); n.connect(this.dly);
+    return g;
+  },
+  // crujido: una rasgadura digital suave (barrido de ruido que cae), granos de estática y un golpe sordo
+  crack(panV, size) {
+    if (!this.c || this.silent || this.muted) return;
+    const C = this.c, t = C.currentTime;
+    if (t - (this.lastCrack || 0) < .3) return; this.lastCrack = t;
+    const bus = this.bus(panV), dur = .45 + .35 * size;
+    const s = C.createBufferSource(); s.buffer = this.noise;
+    const bp = C.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.3;
+    bp.frequency.setValueAtTime(2600, t); bp.frequency.exponentialRampToValueAtTime(320, t + dur);
+    const g = C.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.075 + .04 * size, t + .025); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
+    s.connect(bp).connect(g).connect(bus); s.start(t, Math.random() * 3); s.stop(t + dur + .05);
+    const n = 5 + Math.floor(Math.random() * 6);
+    for (let i = 0; i < n; i++) {
+      const tk = t + Math.random() * .24, gs = C.createBufferSource(); gs.buffer = this.noise;
+      const gb = C.createBiquadFilter(); gb.type = 'bandpass'; gb.frequency.value = 1600 + Math.random() * 2800; gb.Q.value = 5;
+      const gg = C.createGain(), a = .02 + Math.random() * .045, len = .006 + Math.random() * .012;
+      gg.gain.setValueAtTime(0, tk); gg.gain.linearRampToValueAtTime(a, tk + .002); gg.gain.exponentialRampToValueAtTime(.0001, tk + len);
+      gs.connect(gb).connect(gg).connect(bus); gs.start(tk, Math.random() * 3); gs.stop(tk + len + .02);
+    }
+    const o = C.createOscillator(), og = C.createGain(); o.frequency.setValueAtTime(82, t); o.frequency.exponentialRampToValueAtTime(36, t + .32);
+    og.gain.setValueAtTime(0, t); og.gain.linearRampToValueAtTime(.1 * (.5 + size), t + .008); og.gain.exponentialRampToValueAtTime(.0005, t + .38);
+    o.connect(og).connect(bus); o.start(t); o.stop(t + .4);
+  },
+  // campanita: una oferta aparece
+  chime(panV) {
+    if (!this.c || this.silent || this.muted) return;
+    const C = this.c, t = C.currentTime, bus = this.bus(panV);
+    [[1046.5, 0], [1567.98, .09]].forEach(([f, dl]) => {
+      const o = C.createOscillator(), g = C.createGain(); o.frequency.value = f;
+      g.gain.setValueAtTime(0, t + dl); g.gain.linearRampToValueAtTime(.022, t + dl + .015); g.gain.exponentialRampToValueAtTime(.0003, t + dl + 1.4);
+      o.connect(g).connect(bus); o.start(t + dl); o.stop(t + dl + 1.5);
+    });
+  },
+  // tirón: al tocar un «+», un soplo grave que se retira hacia el borde
+  pull(panV) {
+    if (!this.c || this.silent || this.muted) return;
+    const C = this.c, t = C.currentTime, bus = this.bus(panV);
+    const s = C.createBufferSource(); s.buffer = this.noise;
+    const lp = C.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 3;
+    lp.frequency.setValueAtTime(1400, t); lp.frequency.exponentialRampToValueAtTime(160, t + .7);
+    const g = C.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.07, t + .05); g.gain.exponentialRampToValueAtTime(.0005, t + .75);
+    s.connect(lp).connect(g).connect(bus); s.start(t, Math.random() * 3); s.stop(t + .8);
+  },
+  // sello: al cerrar una grieta, un barrido que sube y se alisa
+  seal(panV) {
+    if (!this.c || this.silent || this.muted) return;
+    const C = this.c, t = C.currentTime, bus = this.bus(panV);
+    const s = C.createBufferSource(); s.buffer = this.noise;
+    const bp = C.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2.2;
+    bp.frequency.setValueAtTime(450, t); bp.frequency.exponentialRampToValueAtTime(1900, t + .34);
+    const g = C.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.045, t + .28); g.gain.exponentialRampToValueAtTime(.0005, t + .42);
+    s.connect(bp).connect(g).connect(bus); s.start(t, Math.random() * 3); s.stop(t + .45);
+    const o = C.createOscillator(), og = C.createGain(); o.frequency.setValueAtTime(440, t); o.frequency.exponentialRampToValueAtTime(587, t + .35);
+    og.gain.setValueAtTime(0, t); og.gain.linearRampToValueAtTime(.012, t + .25); og.gain.exponentialRampToValueAtTime(.0003, t + .5);
+    o.connect(og).connect(bus); o.start(t); o.stop(t + .55);
+  },
+  metal() {
+    if (!this.c || this.silent || this.muted) return;
+    const C = this.c, t = C.currentTime, f = 95 + Math.random() * 70;
+    const s = C.createBufferSource(); s.buffer = this.noise;
+    const eg = C.createGain(); eg.gain.setValueAtTime(1, t); eg.gain.exponentialRampToValueAtTime(.001, t + .03);
+    const sum = C.createGain(); sum.gain.setValueAtTime(5, t); sum.gain.exponentialRampToValueAtTime(.001, t + 2.4);
+    s.connect(eg);
+    [1, 1.47, 2.09, 2.76].forEach((m, i) => { const b = C.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = f * m; b.Q.value = 38; const g = C.createGain(); g.gain.value = [1, .7, .45, .25][i]; eg.connect(b).connect(g).connect(sum); });
+    const lp = C.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400;
+    let node = sum.connect(lp);
+    if (C.createStereoPanner) { const p = C.createStereoPanner(); p.pan.value = Math.random() * 1.4 - .7; node = node.connect(p); }
+    node.connect(this.out); s.start(t, Math.random() * 3); s.stop(t + .05);
+  },
+  boost() {
+    if (!this.c || this.muted) return;
+    const C = this.c, t = C.currentTime;
+    [330, 495, 742.5].forEach((f, i) => {
+      const o = C.createOscillator(), g = C.createGain(); o.type = 'sine';
+      o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 2.6, t + 1.0);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05 / (i + 1), t + .12 + i * .05); g.gain.exponentialRampToValueAtTime(.0005, t + 1.3);
+      o.connect(g).connect(this.out); o.start(t); o.stop(t + 1.4);
+    });
+    const s = C.createBufferSource(); s.buffer = this.noise;
+    const b = C.createBiquadFilter(); b.type = 'bandpass'; b.Q.value = 4; b.frequency.setValueAtTime(700, t); b.frequency.exponentialRampToValueAtTime(5200, t + 1);
+    const g = C.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.06, t + .3); g.gain.exponentialRampToValueAtTime(.0005, t + 1.2);
+    s.connect(b).connect(g).connect(this.out); s.start(t); s.stop(t + 1.3);
+  },
+  mix(d, center, fin, L = null, hush = 0) {
+    if (!this.c) return;
+    this.silent = fin;
+    this.fade(this.out.gain, (this.muted || fin) ? 0 : this.lvl, fin ? .45 : .6);
+    this.fade(this.skyG.gain, .24 * (1 - sstep(.6, .84, d)));
+    const dim = L ? Math.max(L.luz, L.cal) : sstep(.1, .5, d);
+    this.fade(this.skyF.frequency, lerp(950, 200, dim));
+    this.fade(this.skyLfo.gain, lerp(260, 60, dim));
+    const q = 1 - .75 * hush;
+    this.fade(this.humG.gain, .055 * (L ? L.sil : sstep(.1, .3, d)) * q);
+    this.fade(this.windG.gain, (.2 * sstep(.3, .48, d) + .28 * center + .3 * sstep(.68, .88, d)) * q);
+    this.metalOn = d > .74;
+  },
+  loop() { setTimeout(() => { if (this.metalOn) this.metal(); this.loop(); }, 2600 + Math.random() * 3800); },
+  setMuted(m) { this.muted = m; btn.classList.toggle('off', m); btn.setAttribute('aria-pressed', m); }
+};
+const btn = $('#snd');
+
+/* ---------------- WebGL ---------------- */
+const cv = $('#sky');
+const gl = cv.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: false });
+let prog, U = {}, scale = MOBILE ? .5 : .62;
+// texturas: cielo y páramo salen de la misma imagen de referencia (img/estetica-tex.jpg)
+const TEX = { ok: false, skyA: 1.36, wasA: 1.66 };
+(() => {
+  const im = new Image();
+  im.onload = () => {
+    const H = im.height;
+    // cielo: franja izquierda + su espejo; se tapa la píldora clonando nubes vecinas
+    const sw = 570, sky = document.createElement('canvas'); sky.width = sw * 2; sky.height = H;
+    const a = sky.getContext('2d');
+    a.drawImage(im, 0, 0, sw, H, 0, 0, sw, H);
+    const pc = document.createElement('canvas'); pc.width = 230; pc.height = 120; const b = pc.getContext('2d');
+    b.drawImage(im, 92, 371, 230, 120, 0, 0, 230, 120);
+    b.globalCompositeOperation = 'destination-in';
+    const g = b.createRadialGradient(115, 115, 20, 115, 115, 115); g.addColorStop(0, '#000'); g.addColorStop(.72, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    b.fillStyle = g; b.setTransform(1, 0, 0, .52, 0, 0); b.fillRect(0, 0, 230, 230);
+    a.drawImage(pc, 283, 371); a.drawImage(pc, 283, 371);
+    a.save(); a.translate(sw * 2, 0); a.scale(-1, 1); a.drawImage(sky, 0, 0, sw, H, 0, 0, sw, H); a.restore();
+    // páramo: franja derecha + su espejo
+    const x0 = 880, ww = im.width - x0, was = document.createElement('canvas'); was.width = ww * 2; was.height = H;
+    const c = was.getContext('2d');
+    c.drawImage(im, x0, 0, ww, H, ww, 0, ww, H);
+    c.save(); c.translate(ww, 0); c.scale(-1, 1); c.drawImage(im, x0, 0, ww, H, 0, 0, ww, H); c.restore();
+    TEX.skyA = sky.width / H; TEX.wasA = was.width / H;
+    const up = (unit, src) => {
+      const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    };
+    if (!gl) return;
+    up(0, sky); up(1, was); TEX.ok = true; TEX.sky = sky;
+  };
+  im.src = 'img/estetica-tex.jpg';
+})();
+if (gl) {
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(s)); return null; } return s; };
+  const vs = sh(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}');
+  const fs = sh(gl.FRAGMENT_SHADER, $('#fs').textContent);
+  if (vs && fs) {
+    prog = gl.createProgram(); gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.error(gl.getProgramInfoLog(prog)); prog = null; }
+  }
+  if (prog) {
+    gl.useProgram(prog);
+    const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    ['u_res', 'u_bc', 'u_wP', 'u_wE', 'u_wT', 'u_luz', 'u_frio', 'u_aire', 'u_agit', 'u_time', 'u_deg', 'u_cover', 'u_boost', 'u_boostT', 'u_gt', 'u_gl', 'u_px', 'u_n', 'u_ca', 'u_cb', 'u_skyT', 'u_wasT', 'u_tex', 'u_skyA', 'u_wasA'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
+  }
+}
+function resize() {
+  cv.width = Math.max(2, Math.round(innerWidth * scale));
+  cv.height = Math.max(2, Math.round(innerHeight * scale));
+  if (gl) gl.viewport(0, 0, cv.width, cv.height);
+}
+resize();
+
+/* ---------------- estado ---------------- */
+const S = { r: { luz: 0, cal: 0, sil: 0, aire: 0, calma: 0 }, L: { luz: 0, cal: 0, sil: 0, aire: 0, calma: 0 }, idle: 0, wave: null, sec: 0, bc: [0, 0], d: 0, cover: 0, center: 0, fin: false, restoring: false, debt: 0, boostAt: -99, cracks: [], lastSpawn: 0, pending: 0, entered: false };
+const MAXC = 12;
+const asp = () => innerWidth / innerHeight;
+let A = [];
+function layout() {
+  const y = el => el ? el.getBoundingClientRect().top + scrollY : 0;
+  const s = n => document.getElementById('s' + n);
+  const pts = [[0, 0]];
+  const add = (el, v, off = 0) => { if (el) pts.push([y(el) + off, v]); };
+  add(s(3), 0, -1); add(s(3), .12); add(s(4), .26, -1); add(s(4), .3); add(s(5), .46, -1); add(s(5), .5);
+  add($('#erosion'), .8); add($('#invasion'), .86); add(s(6), .88, -1); add(s(6), .92); add(s(7), .96); add(s(8), .98); add($('#final'), 1);
+  A = pts.sort((a, b) => a[0] - b[0]);
+}
+function scrollD() {
+  const line = scrollY + innerHeight * .55;
+  if (line <= A[0][0]) return A[0][1];
+  for (let i = 1; i < A.length; i++) if (line < A[i][0]) { const [y0, v0] = A[i - 1], [y1, v1] = A[i]; return lerp(v0, v1, (line - y0) / Math.max(1, y1 - y0)); }
+  return A[A.length - 1][1];
+}
+function spec(d) {
+  let n, L, W, sides;
+  if (d < .1) { n = 0; L = .1; W = .012; sides = true; }
+  else if (d < .29) { n = 1; L = .15; W = .014; sides = true; }
+  else if (d < .48) { n = d < .38 ? 2 : 3; L = .27; W = .022; sides = true; }
+  else if (d < .9) { const k = (d - .48) / .32; n = Math.min(12, 3 + Math.floor(k * 9.5)); L = .3 + k * .45; W = .026 + k * .03; sides = d < .56; }
+  else { n = 9; L = .75; W = .055; sides = false; }
+  if (MOBILE) { n = Math.ceil(n * .6); W *= 1.5; L *= 1.1; }
+  return { n, L, W, sides };
+}
+function spawn(sp, bonus = 1, avoidEdge = -1, forced = null) {
+  if (S.cracks.length >= MAXC && !forced) { S.pending++; return; }
+  const a = asp();
+  let best = null;
+  if (forced) best = forced;
+  else for (let tries = 0; tries < 8; tries++) {
+    let edge;
+    if (sp.sides) edge = Math.random() < .5 ? 0 : 1;
+    else { const r = Math.random(); edge = r < .32 ? 0 : r < .64 ? 1 : r < .82 ? 2 : 3; }
+    if (edge === avoidEdge && tries < 4) continue;
+    let ox, oy, ang;
+    if (edge === 0) { ox = -0.005; oy = lerp(.18, .85, Math.random()); ang = 0; }
+    else if (edge === 1) { ox = a + .005; oy = lerp(.18, .85, Math.random()); ang = Math.PI; }
+    else if (edge === 2) { ox = lerp(.1, .9, Math.random()) * a; oy = 1.005; ang = -Math.PI / 2; }
+    else { ox = lerp(.1, .9, Math.random()) * a; oy = -0.005; ang = Math.PI / 2; }
+    ang += (Math.random() - .5) * .9;
+    const ok = S.cracks.every(c => Math.hypot(c.ox - ox, c.oy - oy) > .14);
+    best = { edge, ox, oy, ang }; if (ok) break;
+  }
+  const c = Object.assign(best, { lf: lerp(.7, 1, Math.random()), wf: lerp(.75, 1.15, Math.random()), bonus, seed: Math.random() * 100, g: 0, k: 1, closing: false, L: 0, W: 0 });
+  S.cracks.push(c); S.lastSpawn = performance.now();
+  snd.crack(c.ox / a * 2 - 1, Math.min(1, .3 + bonus * .3));
+}
+function closeCrack(c, replace) {
+  if (c.closing) return;
+  c.closing = true;
+  if (replace) { snd.seal(c.ox / asp() * 2 - 1); S.debt++; setTimeout(() => { if (!S.restoring && !S.fin) spawn(spec(S.d), Math.min(c.bonus * 1.22, 2.2), c.edge); }, 220); }
+}
+function manage(dt) {
+  const sp = spec(S.d);
+  const active = S.cracks.filter(c => !c.closing);
+  const extra = sp.n > 0 ? Math.min(8, Math.floor(S.debt / 2)) : 0;
+  const target = (S.restoring || S.fin) ? 0 : Math.min(MAXC, sp.n + extra);
+  const gap = sp.n <= 1 ? 250 : 550;
+  if (active.length < target && performance.now() - S.lastSpawn > gap) spawn(sp);
+  if (active.length > target) { const c = active[active.length - 1]; closeCrack(c, false); }
+  while (S.pending > 0 && S.cracks.length < MAXC) { S.pending--; spawn(sp, 1.3); }
+  const a = asp(); let center = 0;
+  for (const c of S.cracks) {
+    c.g = Math.min(1, c.g + dt / 1.5);
+    if (c.closing) c.k -= dt / (S.restoring ? .6 : .35);
+    const e = 1 - Math.pow(1 - c.g, 3);
+    c.L = sp.L * c.lf * Math.min(c.bonus, 1.6) * e;
+    c.W = sp.W * c.wf * Math.min(c.bonus, 1.6);
+    const tx = c.ox + Math.cos(c.ang) * c.L, ty = c.oy + Math.sin(c.ang) * c.L;
+    center += Math.max(0, c.k) * e * (1 - sstep(.08, .42, Math.hypot(tx - a / 2, ty - .5)));
+  }
+  S.cracks = S.cracks.filter(c => c.k > 0);
+  S.center = Math.min(1, center * .5);
+}
+function hit(x, y, target) {
+  if (!S.entered || S.restoring || (target && target.closest('.panel,nav,button,#final'))) return;
+  const a = asp(), px = x / innerWidth * a, py = 1 - y / innerHeight;
+  for (const c of S.cracks) {
+    if (c.closing || c.g < .25) continue;
+    const dx = px - c.ox, dy = py - c.oy, co = Math.cos(c.ang), si = Math.sin(c.ang);
+    const u = dx * co + dy * si, v = -dx * si + dy * co;
+    if (u < -.01 || u > c.L) continue;
+    const t = u / Math.max(c.L, .001);
+    const tol = Math.max(c.W * Math.pow(1 - t, .85) * 1.4, MOBILE ? .04 : .022) + .08 * t;
+    if (Math.abs(v) < tol) { closeCrack(c, true); break; }
+  }
+}
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse') hit(e.clientX, e.clientY, e.target); }, { passive: true });
+addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') hit(e.clientX, e.clientY, e.target); }, { passive: true });
+
+/* ---------------- fisuras del panel ---------------- */
+const NS = 'http://www.w3.org/2000/svg';
+function fissures() {
+  document.querySelectorAll('.panel').forEach(p => {
+    p.querySelector('.fis')?.remove();
+    const W = p.clientWidth, H = p.clientHeight, pad = parseFloat(getComputedStyle(p).paddingLeft);
+    const depth = Math.max(8, Math.min(pad - 10, 40));
+    const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'fis'); svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const n = Math.max(2, Math.round(H / 170));
+    let s = '';
+    for (let side = 0; side < 2; side++) for (let i = 0; i < n; i++) {
+      const thr = lerp(.14, .95, Math.random());
+      let x = 0, y = Math.random() * H; const pts = [[x, y]];
+      const steps = 4 + Math.floor(Math.random() * 3), reach = depth * lerp(.45, 1, Math.random());
+      for (let k = 0; k < steps; k++) { x += reach / steps * lerp(.5, 1.5, Math.random()); y += (Math.random() - .5) * 16; pts.push([Math.min(x, depth), y]); }
+      const mx = q => side ? W - q : q;
+      let dpath = 'M' + pts.map(([a, b]) => mx(a).toFixed(1) + ' ' + b.toFixed(1)).join('L');
+      const bi = pts[2]; if (bi) dpath += `M${mx(bi[0]).toFixed(1)} ${bi[1].toFixed(1)}L${mx(bi[0] + depth * .25).toFixed(1)} ${(bi[1] + (Math.random() - .5) * 18).toFixed(1)}`;
+      const st = `style="opacity:calc((var(--d) - ${thr.toFixed(2)}) * 6)"`;
+      s += `<g ${st}><path class="c" d="${dpath}"/><path class="b" d="${dpath}"/><path class="a" d="${dpath}"/></g>`;
+    }
+    svg.innerHTML = s; p.prepend(svg);
+  });
+}
+
+/* ---------------- índice ---------------- */
+const tocLinks = [...document.querySelectorAll('#toc a')];
+tocLinks.forEach(a => a.addEventListener('click', e => {
+  e.preventDefault(); const t = document.querySelector(a.getAttribute('href'));
+  t?.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
+}));
+function tocActive() {
+  const line = innerHeight * .4; let on = null;
+  document.querySelectorAll('.sec').forEach(s => { if (s.getBoundingClientRect().top < line) on = s.dataset.n; });
+  tocLinks.forEach(a => a.classList.toggle('on', a.dataset.n === on)); S.sec = +on || 0;
+}
+
+/* ---------------- final ---------------- */
+const fin = $('#final'); let finTimer = null;
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting && e.intersectionRatio > .7) { if (!finTimer && !fin.classList.contains('off')) finTimer = setTimeout(() => fin.classList.add('off'), 30000); }
+  else if (!e.isIntersecting) { clearTimeout(finTimer); finTimer = null; }
+}), { threshold: [0, .7] });
+io.observe(fin);
+function boost(at) { S.bc = at || [asp() / 2, .6]; if (!RM) S.boostAt = performance.now(); snd.boost(); }
+
+/* ---------------- ofertas: el «+» ---------------- */
+const OFR = $('#offers'); const WAVE = 1.6;
+// cada oferta responde a lo que le falta al cielo: [palabra, desde, hasta] según la degradación
+const NEED = { luz: ['Luz', 0, .4], cal: ['Calidez', .08, .55], sil: ['Silencio', .2, .55], aire: ['Aire puro', .28, .8], calma: ['Calma', .4, .88] };
+const OF = { pills: [], next: 0, armed: false, s3: false, soloDone: false, lastK: null, hist: [] };
+function showOffer(word, key) {
+  const b = document.createElement('button'); b.type = 'button';
+  b.className = 'of' + (word ? '' : ' solo');
+  b.setAttribute('aria-label', word ? '+ ' + word : '+');
+  b.innerHTML = '<span class="cap"><span class="h1"><span class="p" aria-hidden="true">+</span></span><span class="h2"><span class="w"></span></span><span class="gl"></span></span>';
+  if (word) b.querySelector('.w').textContent = word;
+  OFR.appendChild(b);
+  const W = innerWidth, H = innerHeight, w = b.offsetWidth, h = b.offsetHeight;
+  const sp = (MOBILE ? 22 : 34) * lerp(.8, 1.25, Math.random()), an = Math.random() * Math.PI * 2;
+  // entra desde un borde al azar, ya dentro de la ventana
+  const side = Math.floor(Math.random() * 4);
+  let x = Math.random() * (W - w), y = Math.random() * (H - h);
+  if (side === 0) x = 4; else if (side === 1) x = W - w - 4; else if (side === 2) y = 4; else y = H - h - 4;
+  const pill = { b, word, key: key || '', x, y, w, h, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp, r: (Math.random() - .5) * 14, vr: (Math.random() - .5) * 4, t0: performance.now(), paused: false };
+  if (RM) { pill.x = W - w - 28; pill.y = H * .3 + OF.pills.length * (h + 26); pill.r = 0; }
+  b.addEventListener('pointerenter', () => pill.paused = true);
+  b.addEventListener('pointerleave', () => pill.paused = false);
+  b.addEventListener('click', () => acceptOffer(pill));
+  OF.pills.push(pill); place(pill);
+  requestAnimationFrame(() => requestAnimationFrame(() => b.classList.add('on')));
+  setTimeout(() => snd.chime((pill.x + w / 2) / W * 2 - 1), 250);
+}
+function place(p) { p.b.style.transform = `translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,0) rotate(${p.r.toFixed(2)}deg)`; }
+function hideOffer(p) {
+  OF.pills = OF.pills.filter(q => q !== p);
+  p.b.classList.remove('on'); setTimeout(() => p.b.remove(), 1500);
+}
+function drift(dt) {
+  const W = innerWidth, H = innerHeight;
+  for (const p of OF.pills) {
+    if (RM || p.paused) continue;
+    p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt;
+    if (p.x < 0) { p.x = 0; p.vx = Math.abs(p.vx); p.vr = -p.vr; }
+    if (p.x + p.w > W) { p.x = W - p.w; p.vx = -Math.abs(p.vx); p.vr = -p.vr; }
+    if (p.y < 0) { p.y = 0; p.vy = Math.abs(p.vy); p.vr = -p.vr; }
+    if (p.y + p.h > H) { p.y = H - p.h; p.vy = -Math.abs(p.vy); p.vr = -p.vr; }
+    p.r = clamp(p.r, -12, 12);
+  }
+  // choques suaves entre píldoras
+  for (let i = 0; i < OF.pills.length; i++) for (let j = i + 1; j < OF.pills.length; j++) {
+    const a = OF.pills[i], c = OF.pills[j];
+    if (a.x < c.x + c.w && a.x + a.w > c.x && a.y < c.y + c.h && a.y + a.h > c.y) {
+      const dx = (a.x + a.w / 2) - (c.x + c.w / 2), dy = (a.y + a.h / 2) - (c.y + c.h / 2);
+      if (Math.abs(dx) / (a.w + c.w) > Math.abs(dy) / (a.h + c.h)) { const s1 = Math.sign(dx) || 1; a.vx = s1 * Math.abs(a.vx); c.vx = -s1 * Math.abs(c.vx); }
+      else { const s1 = Math.sign(dy) || 1; a.vy = s1 * Math.abs(a.vy); c.vy = -s1 * Math.abs(c.vy); }
+    }
+  }
+  OF.pills.forEach(place);
+}
+function acceptOffer(pill) {
+  if (!OF.pills.includes(pill)) return;
+  const b = pill.b, word = pill.word, key = pill.key;
+  const r = b.querySelector('.p').getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const a = asp(), P = [x / innerWidth * a, 1 - y / innerHeight];
+  OF.pills = OF.pills.filter(q => q !== pill);
+  b.classList.add('take'); setTimeout(() => b.remove(), 1000);
+  OF.next = Math.max(OF.next, performance.now() + (4000 + Math.random() * 3000) * (1 - .7 * ofDepth()));
+  S.idle = 0;
+  if (!word) { boost(P); OF.soloDone = true; setTimeout(() => S.debt += 1, 2000); return; }
+  const big = word === 'Comfort';
+  // el borde más cercano al «+»: ahí se rompe el cielo
+  const ds = [P[0], a - P[0], P[1], 1 - P[1]], e = ds.indexOf(Math.min(...ds)), j = (Math.random() - .5) * .12;
+  const E = e === 0 ? [-.005, clamp(P[1] + j, .1, .9)] : e === 1 ? [a + .005, clamp(P[1] + j, .1, .9)] : e === 2 ? [clamp(P[0] + j * a, .05, a - .05), -.005] : [clamp(P[0] + j * a, .05, a - .05), 1.005];
+  const comfort = () => {
+    boost(P);
+    if (big) for (const k in S.r) S.r[k] = 1; else if (key) S.r[key] = 1;
+  };
+  const tear = () => {
+    S.debt += big ? 4 : 2;
+    spawn(spec(Math.max(S.d, .12)), big ? 1.6 : 1.3, -1, { edge: e, ox: E[0], oy: E[1], ang: Math.atan2(P[1] - E[1], P[0] - E[0]) + (Math.random() - .5) * .5 });
+  };
+  if (RM) { tear(); comfort(); return; }
+  // onda oscura que sale del «+»; donde toca el borde se rasga; la luz de ahí viaja hasta el «+»
+  S.wave = { P, E, at: performance.now() };
+  snd.pull && snd.pull(E[0] / a * 2 - 1);
+  setTimeout(tear, Math.hypot(P[0] - E[0], P[1] - E[1]) / WAVE * 1000);
+  setTimeout(comfort, 1150);
+}
+// cuanto más abajo, más ofertas y más seguidas (0 al empezar la sección 3, 1 al llegar a la Invasión)
+function ofDepth() { return clamp((S.d - .12) / .7, 0, 1); }
+function offers(now, dt) {
+  const off = !S.entered || S.restoring || S.fin || S.d >= .86 || document.body.classList.contains('ed');
+  if (off) { OF.pills.slice().forEach(hideOffer); return; }
+  drift(dt);
+  if (!OF.armed) { if (S.sec >= 2) { OF.armed = true; OF.next = now + 2500; } return; }
+  if (S.sec >= 3 && !OF.s3) { OF.s3 = true; OF.next = Math.min(OF.next, now + 2200); }
+  for (const p of OF.pills.slice()) if (now - p.t0 > 30000 && !p.paused) hideOffer(p);
+  if (now < OF.next) return;
+  const f = ofDepth();
+  const max = S.sec < 3 ? 1 : Math.min(MOBILE ? 4 : 7, 2 + Math.round(f * (MOBILE ? 2 : 5)));
+  if (OF.pills.length >= max) return;
+  OF.next = now + lerp(5000, 1100, f) + Math.random() * lerp(4000, 1200, f);
+  if (S.sec < 3) { if (!OF.soloDone) showOffer(null); return; }
+  const L = S.L, all = Object.keys(NEED), shown = OF.pills.map(p => p.key);
+  if (S.d > .5 && all.filter(k => L[k] > .35).length >= 3 && !shown.includes('confort') && OF.lastK !== 'confort' && Math.random() < .45) { OF.lastK = 'confort'; showOffer('Comfort', 'confort'); return; }
+  let ks = all.filter(k => L[k] > .12 && !shown.includes(k)).sort((a, b) => L[b] - L[a]);
+  // en lo profundo las ofertas se repiten: la misma comodidad vuelve a ofrecerse
+  if (!ks.length && f > .4) ks = all.filter(k => L[k] > .12).sort(() => Math.random() - .5);
+  if (!ks.length) { OF.next = now + 1500; return; }
+  const k = ks.find(x => !OF.hist.includes(x)) || ks[0];
+  OF.lastK = k; OF.hist = [k, ...OF.hist].slice(0, 3); showOffer(NEED[k][0], k);
+}
+function autoScrollTop(ms, done) {
+  if (RM) { scrollTo(0, 0); done(); return; }
+  const y0 = scrollY, t0 = performance.now(); let stop = false;
+  const cancel = () => { stop = true; };
+  addEventListener('wheel', cancel, { once: true, passive: true }); addEventListener('touchstart', cancel, { once: true, passive: true });
+  const step = now => {
+    if (stop) { done(); return; }
+    const k = clamp((now - t0) / ms, 0, 1), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    scrollTo(0, y0 * (1 - e));
+    if (k < 1) requestAnimationFrame(step); else done();
+  };
+  requestAnimationFrame(step);
+}
+$('#dot').addEventListener('click', () => {
+  if (S.restoring) return;
+  clearTimeout(finTimer); finTimer = null;
+  S.restoring = true; S.debt = 0; S.pending = 0; S.idle = 0; S.wave = null;
+  S.cracks.forEach(c => closeCrack(c, false));
+  boost();
+  setTimeout(() => autoScrollTop(Math.min(9000, 2500 + scrollY * .4), () => { S.restoring = false; fin.classList.remove('off'); }), 1400);
+});
+
+/* ---------------- entrada ---------------- */
+function enter() {
+  if (S.entered) return;
+  S.entered = true;
+  document.body.classList.add('in'); layout(); fissures();
+}
+// los navegadores exigen un gesto para el audio: el sonido arranca con el primer toque, clic o tecla
+const wake = e => { if (e.target && e.target.closest && e.target.closest('#snd')) return; if (!snd.c && !snd.muted) { snd.init(); snd.mix(S.d, S.center, S.fin, S.L, S.r.sil); } };
+addEventListener('pointerdown', wake, { passive: true }); addEventListener('keydown', wake);
+requestAnimationFrame(() => setTimeout(enter, 150));
+btn.addEventListener('click', () => {
+  if (!snd.c) { snd.setMuted(!snd.muted); if (!snd.muted) { snd.init(); snd.mix(S.d, S.center, S.fin, S.L, S.r.sil); } return; }
+  snd.setMuted(!snd.muted); snd.mix(S.d, S.center, S.fin);
+});
+
+/* ---------------- bucle ---------------- */
+let last = performance.now(), T = 0, slow = 0, lastCss = -1, lastMix = 0, gtAt = 0, gt = 0, glAmt = .3;
+const ink0 = [0x4A, 0x3B, 0x2C], ink1 = [0x17, 0x12, 0x0E];
+function frame(now) {
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  T += dt * (RM ? .08 : 1);
+  const fr = fin.getBoundingClientRect();
+  S.fin = S.entered && !S.restoring && fr.top < innerHeight * .35;
+  document.body.classList.toggle('fin', S.fin);
+  const dT = S.restoring ? 0 : (S.entered ? scrollD() : 0);
+  S.d += (dT - S.d) * Math.min(1, dt * (S.restoring ? 2.2 : 1.4));
+  const covT = S.restoring ? 0 : S.fin ? 1 : sstep(.88, .985, S.d) * .9;
+  S.cover += (covT - S.cover) * Math.min(1, dt * (S.restoring ? 2.5 : 1.2));
+  manage(dt);
+  const dec = Math.exp(-dt / 12); for (const k in S.r) S.r[k] *= dec;
+  S.idle += dt;
+  const idleB = S.d > .04 && !S.restoring ? Math.min(.2, S.idle / 200) : 0;
+  for (const k in NEED) { const [, a, b] = NEED[k]; S.L[k] = S.restoring ? 0 : clamp(sstep(a, b, S.d) + (S.d > a ? idleB : 0), 0, 1) * (1 - S.r[k]); }
+  const dSky = S.d;
+  offers(now, dt);
+  document.body.classList.toggle('dk', S.d > .6);
+  document.body.classList.toggle('gl', S.d > .45);
+  if (!RM && now - gtAt > 90) { gtAt = now; gt = Math.floor(Math.random() * 1000); glAmt = Math.random() < .06 ? 1 : .2; }
+  if (RM) { gt = 7; glAmt = .3; }
+  const glU = glAmt * (1 - .75 * S.r.calma);
+  if (Math.abs(S.d - lastCss) > .002) {
+    lastCss = S.d; const r = document.documentElement.style;
+    r.setProperty('--d', S.d.toFixed(3));
+    r.setProperty('--pa', (.1 + .72 * sstep(.04, .95, S.d)).toFixed(3));
+    r.setProperty('--pb', (3 + 15 * S.d).toFixed(1) + 'px');
+    const k = sstep(0, 1, S.d), c = ink0.map((v, i) => Math.round(lerp(v, ink1[i], k)));
+    r.setProperty('--ink', `rgb(${c})`);
+  }
+  if (now - lastMix > 120) { lastMix = now; snd.mix(S.d, S.center, S.fin, S.L, S.r.sil); tocActive(); }
+  if (prog) {
+    const bt = (now - S.boostAt) / 1000;
+    const env = bt < 0 ? 0 : bt < .12 ? bt / .12 : Math.exp(-(bt - .12) * 2.5);
+    gl.uniform2f(U.u_res, cv.width, cv.height);
+    gl.uniform2f(U.u_bc, S.bc[0], S.bc[1]);
+    const wt = S.wave ? (now - S.wave.at) / 1000 : 99; if (wt > 2) S.wave = null;
+    if (S.wave) { gl.uniform2f(U.u_wP, S.wave.P[0], S.wave.P[1]); gl.uniform2f(U.u_wE, S.wave.E[0], S.wave.E[1]); }
+    gl.uniform1f(U.u_wT, wt); gl.uniform1f(U.u_time, T); gl.uniform1f(U.u_deg, dSky); gl.uniform1f(U.u_luz, S.L.luz); gl.uniform1f(U.u_frio, S.L.cal); gl.uniform1f(U.u_aire, S.L.aire); gl.uniform1f(U.u_agit, S.L.calma); gl.uniform1f(U.u_cover, S.cover);
+    gl.uniform1f(U.u_boost, env > .001 ? env : 0); gl.uniform1f(U.u_boostT, bt < 3 ? bt : 3);
+    gl.uniform1f(U.u_gt, gt); gl.uniform1f(U.u_gl, glU); gl.uniform1f(U.u_px, scale);
+    const ca = new Float32Array(48), cb = new Float32Array(48);
+    S.cracks.slice(-MAXC).forEach((c, i) => { ca.set([c.ox, c.oy, c.ang, c.L], i * 4); cb.set([c.W, c.seed, Math.max(0, c.k) * Math.min(1, c.g * 2), 0], i * 4); });
+    gl.uniform1i(U.u_n, Math.min(MAXC, S.cracks.length)); gl.uniform4fv(U.u_ca, ca); gl.uniform4fv(U.u_cb, cb);
+    gl.uniform1f(U.u_tex, TEX.ok ? 1 : 0); gl.uniform1f(U.u_skyA, TEX.skyA); gl.uniform1f(U.u_wasA, TEX.wasA); gl.uniform1i(U.u_skyT, 0); gl.uniform1i(U.u_wasT, 1);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    slow = dt > .034 ? slow + dt : Math.max(0, slow - dt * .5);
+    if (slow > 2 && scale > .34) { scale *= .82; resize(); slow = 0; }
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+let rt; addEventListener('resize', () => { resize(); clearTimeout(rt); rt = setTimeout(() => { layout(); if (S.entered) fissures(); }, 200); });
+addEventListener('load', () => { layout(); });
+let it; document.querySelectorAll('img').forEach(i => i.addEventListener('load', () => { clearTimeout(it); it = setTimeout(() => { layout(); if (S.entered) fissures(); }, 150); }, { once: true }));
+layout();
+
+/* ---------------- interruptor de precios en US$ ---------------- */
+(() => {
+  const tws = [...document.querySelectorAll('.tw')].filter(w => [...w.querySelectorAll('th.n')].some(th => /US\$/.test(th.textContent)));
+  if (!tws.length) return;
+  const boxes = [];
+  let show = true;
+  const set = v => { show = v; tws.forEach(w => w.classList.toggle('nousd', !v)); boxes.forEach(b => b.checked = v); layout(); fissures(); };
+  tws.forEach(w => {
+    const d = document.createElement('div'); d.className = 'usd';
+    d.innerHTML = '<label><span>Precios en US$</span><input type="checkbox" role="switch" checked><span class="sw" aria-hidden="true"></span></label>';
+    const b = d.querySelector('input'); boxes.push(b);
+    b.addEventListener('change', () => set(b.checked));
+    w.parentNode.insertBefore(d, w);
+  });
+})();
+
+}
+</script>
+</body>
+</html>
